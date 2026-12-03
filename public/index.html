@@ -15,7 +15,7 @@
   --display:"Chakra Petch", "Arial Narrow", system-ui, sans-serif;
   --body:"Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --r:10px;
-  --title:var(--fg); --header:var(--surface); --rowtext:var(--gold);
+  --title:var(--fg); --header:var(--surface); --rowtext:var(--gold); --unrated:#a855f7;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0e1117; --surface:#161a22; --surface-2:#1c212b; --line:#2a313d;
@@ -194,11 +194,19 @@ aside{display:flex;flex-direction:column;gap:16px;min-width:0}
 .detail-hero h2{font-family:var(--display);font-size:2rem;margin:0;line-height:1.1;overflow-wrap:anywhere;text-wrap:balance}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:14px}
 .fact{min-width:0}
-.fact span{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.fact>span{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.fact b .rdate{font-family:var(--body);font-weight:600}
 .fact b{font-family:var(--display);font-weight:600;overflow-wrap:anywhere}
 .chip{display:inline-block;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
 .chip.ext{background:var(--surface-2);color:var(--warn)}
 .chip.leg{background:var(--surface-2);color:var(--muted)}
+.chip.unr{background:color-mix(in srgb,var(--unrated) 20%,transparent);color:var(--unrated)}
+.chip.plat{background:var(--surface-2);color:var(--accent)}
+.row.unrated{border-color:color-mix(in srgb,var(--unrated) 55%,var(--line));background:color-mix(in srgb,var(--unrated) 7%,var(--surface))}
+.row.unrated .pos,.row.unrated .name{color:var(--unrated)}
+.row.unrated:hover{border-color:var(--unrated)}
+.row .rtag{margin-left:8px;vertical-align:middle}
+.f[hidden],.grid2 [hidden]{display:none !important}
 a{color:var(--accent)}
 .tablebox{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-top:16px}
 table{width:100%;border-collapse:collapse;font-size:.92rem}
@@ -224,9 +232,16 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--display);font-weight:
 label.f{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:700;color:var(--muted);min-width:0}
 label.f input,label.f textarea,label.f select{font-weight:400;color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:8px 10px;min-width:0;width:100%}
 .rec-edit{display:grid;grid-template-columns:auto minmax(0,1.3fr) 80px minmax(0,1.6fr) auto;gap:6px;margin-bottom:6px;align-items:center;border-radius:8px}
+.rec-edit .rec-x{grid-column:2/-2;display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.rec-edit .rec-x select,.rec-edit .rec-x input{background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:5px 8px;width:auto}
+.rec-edit .rec-x .hint{font-size:.75rem}
+.dev{display:inline-flex;vertical-align:-2px;margin-left:6px;color:var(--muted)}
+.dev svg{width:15px;height:15px}
+.dev.mobile{color:var(--accent)}
+.rdate{margin-left:8px;color:var(--muted);font-size:.8rem;white-space:nowrap}
 .rec-edit.dragging{outline:2px solid var(--accent);background:var(--surface);position:relative;z-index:2}
 .rec-edit input{background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:6px 8px;min-width:0;width:100%}
-@media (max-width:520px){.rec-edit{grid-template-columns:auto 1fr 70px auto}.rec-edit .v{grid-column:2/-1;grid-row:2}}
+@media (max-width:520px){.rec-edit{grid-template-columns:auto 1fr 70px auto}.rec-edit .v{grid-column:2/-1;grid-row:2}.rec-edit .rec-x{grid-column:2/-1;grid-row:3}}
 .modal .foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px;align-items:center}
 .modal .foot .status{margin-right:auto}
 .sub{font-family:var(--display);font-size:.9rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 0 8px}
@@ -235,6 +250,22 @@ textarea.json{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;
 </style>
 <style>
 .top-links{display:flex;gap:8px;flex-wrap:wrap}
+/* Barra de arriba a todo lo ancho: logo | pestañas | cuenta */
+header.top{overflow:hidden;isolation:isolate}
+.topin{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px 18px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.topin nav.tabs{justify-content:center;gap:2px}
+.topin .tab{font-size:.84rem;padding:6px 10px}
+.topright{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+header.top.logo-cover::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--logow,360px);max-width:100%;z-index:-1;pointer-events:none;
+  background:var(--logoimg) var(--logopos,center)/cover no-repeat;opacity:var(--logoop,1);filter:blur(var(--logoblur,0px));transform:scale(var(--logoscale,1));
+  -webkit-mask-image:linear-gradient(90deg,#000 var(--logofade,55%),transparent);mask-image:linear-gradient(90deg,#000 var(--logofade,55%),transparent)}
+header.top.logo-cover .brand{min-width:calc(var(--logow,360px) * .5);align-self:stretch}
+@media (max-width:860px){header.top{position:relative;top:0}}
+header.top.logo-cover #siteLogo{display:none}
+header.top.logo-cover.no-title .btxt{visibility:hidden}
+header.top.logo-cover .brand h1,header.top.logo-cover .brand p{text-shadow:0 1px 6px rgba(0,0,0,.6)}
+@media (max-width:1100px){.topin{grid-template-columns:auto minmax(0,1fr)}.topin nav.tabs{grid-column:1/-1;grid-row:2;justify-content:flex-start}.topright{grid-column:2;grid-row:1}}
+@media (max-width:560px){.topin{grid-template-columns:minmax(0,1fr)}.topright{grid-column:1;grid-row:2;justify-content:flex-start}.topin nav.tabs{grid-row:3;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;margin-inline:-4px}.topin nav.tabs::-webkit-scrollbar{display:none}.topin .tab{white-space:nowrap;flex:none}header.top.logo-cover .brand{min-width:0;min-height:56px}}
 .top-links a{text-decoration:none}
 .roul-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;align-items:center}
 @media (max-width:640px){.roul-card{grid-template-columns:minmax(0,1fr)}}
@@ -400,12 +431,36 @@ body.is-home aside{display:none}
 .phero.has-lvbg .pbody{text-shadow:0 1px 4px rgba(0,0,0,.55)}
 .bgfx{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .7s ease;background-size:cover;background-position:center}
 .bgfx.on{opacity:1}
+/* Salón de la fama: todo se puede cambiar desde "Estilo" (variables --f*) */
+.fame{--fbg:var(--surface);--fborder:var(--line);--ftitle:var(--title);--ftext:var(--fg);--fdate:var(--muted);--fline:var(--line);--fyear:var(--title);
+  --fw:760px;--fpad:18px;--frad:14px;--fts:1.25rem;--fxs:.95rem;--fimg:260px;--fgap:16px}
+.fame-head{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.fchip{border:1px solid color-mix(in srgb,var(--fc,var(--accent)) 50%,var(--line));background:color-mix(in srgb,var(--fc,var(--accent)) 14%,var(--surface));color:var(--fg);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.85rem;cursor:pointer}
+.fchip[aria-pressed="true"]{background:var(--fc,var(--accent));color:#fff;border-color:var(--fc,var(--accent))}
+.fame.tl{position:relative;padding-left:30px}
+.fame.tl::before{content:"";position:absolute;left:10px;top:6px;bottom:6px;width:2px;background:var(--fline);border-radius:2px}
+.fyear{font-family:var(--display);font-weight:700;font-size:1.5rem;color:var(--fyear);margin:6px 0 10px;position:relative}
+.fame.tl .fyear::before{content:"";position:absolute;left:-26px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:3px;background:var(--fline);transform:rotate(45deg)}
+.fitem{position:relative;margin-bottom:var(--fgap)}
+.fame.tl .fitem::before{content:"";position:absolute;left:-26px;top:20px;width:14px;height:14px;border-radius:50%;background:var(--fc,var(--accent));box-shadow:0 0 0 4px var(--bg)}
+.fcard{max-width:var(--fw);background:var(--fbg);border:1px solid var(--fborder);border-left:4px solid var(--fc,var(--accent));border-radius:var(--frad);padding:var(--fpad);color:var(--ftext);overflow:hidden}
+.fcard .fimg{display:block;width:calc(100% + 2*var(--fpad));max-width:none;margin:calc(-1*var(--fpad)) calc(-1*var(--fpad)) 14px;height:var(--fimg);object-fit:cover}
+.fmeta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.fdate{color:var(--fdate);font-weight:700;font-size:.85rem;font-variant-numeric:tabular-nums}
+.fcat{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--fc,var(--accent)) 22%,transparent);color:var(--fc,var(--accent))}
+.fcard h3{font-family:var(--display);font-size:var(--fts);line-height:1.2;margin:0 0 6px;color:var(--ftitle);overflow-wrap:anywhere}
+.fcard p{margin:0;font-size:var(--fxs);white-space:pre-line;overflow-wrap:anywhere}
+.fcard .flink{display:inline-block;margin-top:10px;font-weight:700}
+.fcard .fedit{display:flex;gap:6px;margin-top:12px}
+.fame.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--fw)),1fr));gap:var(--fgap);align-items:start}
+.fame.grid .fitem{margin:0}.fame.grid .fcard{max-width:none}
+.fame.grid .fyear{grid-column:1/-1;margin:6px 0 0}
 .inline-form input{width:110px;background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:8px 10px}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
+<header class="top" id="topbar">
+  <div class="topin">
     <div class="brand" id="brand" role="link" tabindex="0" title="Ir al inicio de la lista">
       <img id="siteLogo" alt="" hidden>
       <div class="btxt"><h1 id="siteTitle">Demonlist</h1>
@@ -414,17 +469,18 @@ body.is-home aside{display:none}
     <nav class="tabs" role="tablist" id="tabs">
       <button class="tab" role="tab" data-tab="home" aria-selected="false" id="homeTab">Inicio</button>
       <button class="tab" role="tab" data-tab="main" aria-selected="true">Lista</button>
+      <button class="tab" role="tab" data-tab="plus" aria-selected="false">Lista+</button>
+      <button class="tab" role="tab" data-tab="plat" aria-selected="false">Plataforma</button>
       <button class="tab" role="tab" data-tab="up" aria-selected="false">Futuros niveles</button>
       <button class="tab" role="tab" data-tab="runs" aria-selected="false">Hardest runs</button>
       <button class="tab" role="tab" data-tab="packs" aria-selected="false">Packs</button>
       <button class="tab" role="tab" data-tab="live" aria-selected="false">En vivo</button>
       <button class="tab" role="tab" data-tab="stats" aria-selected="false">Leaderboard</button>
       <button class="tab" role="tab" data-tab="roul" aria-selected="false">Ruleta</button>
-      <button class="tab" role="tab" data-tab="send" aria-selected="false">Subir récord</button>
+      <button class="tab" role="tab" data-tab="fame" aria-selected="false">Salón de la fama</button>
       <button class="tab" role="tab" data-tab="pend" aria-selected="false" id="pendTab" hidden>Pendientes<span class="badge" id="pendBadge" hidden></span></button>
     </nav>
-    <div class="top-links" id="topLinks"></div>
-    <div class="acct" id="acct"></div>
+    <div class="topright"><div class="top-links" id="topLinks"></div><div class="acct" id="acct"></div></div>
   </div>
 </header>
 
@@ -463,10 +519,12 @@ body.is-home aside{display:none}
             <button class="btn primary" id="addDemon">+ Agregar demon</button>
             <button class="btn" id="addUp">+ Futuro nivel</button>
             <button class="btn" id="addRun">+ Hardest run</button>
+            <button class="btn" id="addPlus">+ Unrated (Lista+)</button>
+            <button class="btn" id="addPlat">+ Plataforma</button>
             <button class="btn" id="editSite">Editar sitio</button>
           </div>
           <div class="btn-row"><button class="btn" id="editBadges">Badges</button><button class="btn" id="editPacks">Packs</button><button class="btn" id="editCopyTypes">Tipos de copia</button><button class="btn" id="openBlocked">Nombres bloqueados</button></div>
-          <div class="btn-row"><button class="btn" id="editHome">Página de inicio</button><button class="btn" id="editAbout">“Acerca de” por pestaña</button></div>
+          <div class="btn-row"><button class="btn" id="editHome">Página de inicio</button><button class="btn" id="editAbout">“Acerca de” por pestaña</button><button class="btn" id="editTabThemes">Colores Lista+ / Plataforma</button><button class="btn" id="fillDates">Fechas de videos</button><button class="btn" id="clDiscordBtn">Changelog en Discord</button></div>
           <button class="btn" id="openJson">Importar / exportar JSON</button>
           <button class="btn" id="logoutBtn">Salir del modo editor</button>
         </div>
@@ -489,7 +547,7 @@ body.is-home aside{display:none}
   let state = { title:"Demonlist", tagline:"", about:"", discordUrl:"", submitUrl:"", mainSize:75, extSize:150, demons:[], upcoming:[], changelog:[], players:{}, mods:[] };
   let loaded = false, editing = false, password = "";
   let tab = "main", openDemon = null, openUp = null, openRun = null, query = "";
-  let tagFilter = new Set(), tagPanel = false, lbSort = "pts", openDept = null;
+  let tagFilter = new Set(), tagPanel = false, lbSort = "pts", openDept = null, lbCtx = "main";
   const opCache = new Map(); // opiniones por nivel
   let me = null, session = "", pending = null, pendingErr = "", mySubs = null;
   try { session = localStorage.getItem("dl_session") || ""; } catch {}
@@ -499,6 +557,10 @@ body.is-home aside{display:none}
   // ---------- puntos (fórmula de Pointercrate: #1 = 350, #150 = 18.71) ----------
   function basePoints(pos){
     if (pos < 1 || pos > state.extSize || pos > 150) return 0;
+    return basePointsRaw(pos);
+  }
+  function basePointsRaw(pos){
+    if (pos < 1 || pos > 150) return 0;
     if (pos <= 3)  return -18.2899079915 * pos + 368.2899079915;
     if (pos <= 20) return (326.1 * Math.exp(-0.0871 * pos) + 51.09) * 1.037117142;
     if (pos <= 35) return ((250 - 83.389) * Math.pow(1.0099685, 2 - pos) - 31.152) * 1.0371139743;
@@ -520,21 +582,67 @@ body.is-home aside{display:none}
     return b * Math.pow(5, (progress - req) / (100 - req)) / 10;
   }
 
+  // ---------- Lista+ (niveles unrated) y Plataforma ----------
+  // Lista+ = todos los niveles de la Lista + los unrated. Cada unrated va pegado debajo del nivel
+  // de la Lista que tiene encima ("after"); así los cambios de la Lista se reflejan solos.
+  const CTX_NAME = {main:"Lista", plus:"Lista+", plat:"Plataforma"};
+  function plusLevels(){
+    const ids = new Set(state.demons.map(d => d.id)), groups = new Map(), orphans = [];
+    (state.plus||[]).forEach(u => {
+      const a = u.after || "";
+      if (a && !ids.has(a)) { orphans.push(u); return; }
+      if (!groups.has(a)) groups.set(a, []);
+      groups.get(a).push(u);
+    });
+    const out = [...(groups.get("") || [])];
+    state.demons.forEach(d => { out.push(d); out.push(...(groups.get(d.id) || [])); });
+    return out.concat(orphans);
+  }
+  const levelsOf = ctx => ctx === "plus" ? plusLevels() : ctx === "plat" ? (state.plat||[]) : state.demons;
+  function findLevel(id){
+    if (!id) return null;
+    let i = state.demons.findIndex(d => d.id === id);
+    if (i >= 0) return {d: state.demons[i], ctx: "main", pos: i+1};
+    if ((state.plus||[]).some(u => u.id === id)){ const pl = plusLevels(); i = pl.findIndex(d => d.id === id); return {d: pl[i], ctx: "plus", pos: i+1}; }
+    i = (state.plat||[]).findIndex(d => d.id === id);
+    if (i >= 0) return {d: state.plat[i], ctx: "plat", pos: i+1};
+    return null;
+  }
+  // Cambia un nivel (de la lista que sea) y devuelve el estado nuevo
+  function mapLevel(st, id, fn){
+    for (const key of ["demons","plus","plat"]){
+      if ((st[key]||[]).some(d => d.id === id)) return {...st, [key]: st[key].map(d => d.id === id ? fn(d) : d)};
+    }
+    return st;
+  }
+  // Plataforma: misma curva de puntos, repartida según cuántos niveles hay (el último vale como un #150)
+  function ctxPoints(ctx, pos){
+    if (ctx !== "plat") return basePoints(pos);
+    const n = Math.min((state.plat||[]).length, 150);
+    if (pos < 1 || pos > n) return 0;
+    return basePointsRaw(n <= 1 ? 1 : 1 + (pos - 1) * 149 / (n - 1));
+  }
+  function recordPointsCtx(ctx, pos, progress, req){
+    if (ctx === "plat") return progress >= 100 ? ctxPoints(ctx, pos) : 0;
+    return recordPoints(pos, progress, req);
+  }
+  const curCtx = () => { if (openDemon){ const f = findLevel(openDemon); if (f) return f.ctx; } return tab === "plus" || tab === "plat" ? tab : "main"; };
+
   // ---------- jugadores ----------
-  function buildPlayers(){
+  function buildPlayers(ctx = "main"){
     const players = new Map();
     const get = name => {
       const k = name.toLowerCase();
       if (!players.has(k)) players.set(k, {name, pts:0, entries:[], runs:[]});
       return players.get(k);
     };
-    state.demons.forEach((d,i) => {
-      const pos = i+1, req = reqFor(d,pos);
+    levelsOf(ctx).forEach((d,i) => {
+      const pos = i+1, req = ctx === "plat" ? 100 : reqFor(d,pos);
       const seen = new Set();
       const ver = (d.verifier||"").trim();
       if (ver){
-        const p = get(ver); const pts = recordPoints(pos,100,req);
-        p.pts += pts; p.entries.push({d,pos,progress:100,pts,verified:true,video:d.video,ord:0});
+        const p = get(ver); const pts = recordPointsCtx(ctx,pos,100,req);
+        p.pts += pts; p.entries.push({d,pos,progress:100,pts,verified:true,video:d.video,vthumb:d.vthumb||"",ord:0,date:d.verDate||""});
         seen.add(ver.toLowerCase());
       }
       (d.records||[]).forEach((r, ri) => {
@@ -544,21 +652,21 @@ body.is-home aside{display:none}
         if (seen.has(k)){
           // mismo jugador repetido: se queda solo con su mejor progreso
           const p = get(name), e = p.entries.find(x => x.d === d);
-          if (e && !e.verified && pr > e.progress){ const np = recordPoints(pos,pr,req); p.pts += np - e.pts; Object.assign(e,{progress:pr,pts:np,video:r.video,ord:ri+1}); }
+          if (e && !e.verified && pr > e.progress){ const np = recordPointsCtx(ctx,pos,pr,req); p.pts += np - e.pts; Object.assign(e,{progress:pr,pts:np,video:r.video,vthumb:r.vthumb||"",ord:ri+1,date:r.date||""}); }
           return;
         }
         seen.add(k);
-        const p = get(name), pts = recordPoints(pos,pr,req);
-        p.pts += pts; p.entries.push({d,pos,progress:pr,pts,verified:false,video:r.video,ord:ri+1});
+        const p = get(name), pts = recordPointsCtx(ctx,pos,pr,req);
+        p.pts += pts; p.entries.push({d,pos,progress:pr,pts,verified:false,video:r.video,vthumb:r.vthumb||"",ord:ri+1,date:r.date||""});
       });
     });
     // Progresos en futuros niveles (no dan puntos)
-    (state.upcoming||[]).forEach((u,i) => {
+    if (ctx === "main") (state.upcoming||[]).forEach((u,i) => {
       const name = (u.player||"").trim(); if (!name) return;
       get(name).entries.push({d:u, pos:null, upPos:i+1, progress:upRuns(u) ? 0 : clampPct(u.progress), pts:0, verified:false, upcoming:true, video:u.video});
     });
     // Hardest runs (no dan puntos): el mejor run de cada jugador en cada nivel
-    (state.runs||[]).forEach((d,i) => {
+    if (ctx === "main") (state.runs||[]).forEach((d,i) => {
       const best = new Map();
       for (const rr of d.records||[]){
         const name = (rr.player||"").trim(); if (!name) continue;
@@ -592,7 +700,39 @@ body.is-home aside{display:none}
   function thumbSrc(d){
     if (d.thumb) return d.thumb;
     const id = ytId(d.video);
-    return id ? `https://img.youtube.com/vi/${id}/mqdefault.jpg` : "";
+    return id ? `https://img.youtube.com/vi/${id}/mqdefault.jpg` : (d.vthumb || "");
+  }
+  // ---------- dispositivo y fecha de cada récord ----------
+  const DEV_SVG = {
+    pc: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v9h16V6z"/></svg>`,
+    mobile: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 3v13h10V5zm5 14a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>`
+  };
+  const devIcon = dev => dev === "mobile" ? `<span class="dev mobile" title="Completado en teléfono" role="img" aria-label="Teléfono">${DEV_SVG.mobile}</span>` : `<span class="dev" title="Completado en PC" role="img" aria-label="PC">${DEV_SVG.pc}</span>`;
+  const recDate = iso => /^\d{4}-\d{2}-\d{2}$/.test(iso||"") ? `<span class="rdate">${fmtDate(iso)}</span>` : "";
+  // Fecha de subida y miniatura de un video (YouTube, Medal…), la consulta el servidor
+  async function videoInfo(url){
+    try {
+      const r = await fetch("/api/video?url=" + encodeURIComponent(url), {headers:{"x-admin-password": password}});
+      return r.ok ? await r.json() : null;
+    } catch { return null; }
+  }
+  async function runLimited(jobs, n){
+    let i = 0;
+    await Promise.all(Array.from({length: Math.min(n, jobs.length)}, async () => { while (i < jobs.length) await jobs[i++](); }));
+  }
+  // Completa fechas y miniaturas que falten en un nivel (verificación y récords). Cambia el objeto.
+  async function enrichLevel(lv){
+    const jobs = [];
+    const need = (url, date, vthumb) => /^https?:\/\//i.test(url||"") && (!date || (!ytId(url) && !vthumb));
+    const fill = (obj, url, dateKey) => async () => {
+      const i = await videoInfo(url); if (!i) return;
+      if (!obj[dateKey] && /^\d{4}-\d{2}-\d{2}$/.test(i.date||"")) obj[dateKey] = i.date;
+      if (!ytId(url) && i.thumb) obj.vthumb = i.thumb;
+    };
+    if (need(lv.video, lv.verDate, lv.vthumb)) jobs.push(fill(lv, lv.video, "verDate"));
+    for (const r of lv.records||[]) if (need(r.video, r.date, r.vthumb)) jobs.push(fill(r, r.video, "date"));
+    await runLimited(jobs, 4);
+    return jobs.length;
   }
   // Imagen en perfiles: la de perfiles > la personalizada (si se permite) > miniatura del video
   function profileImg(d){
@@ -653,7 +793,8 @@ body.is-home aside{display:none}
     ["line","--line","Bordes de los cuadros"],
     ["headertext","--headertext","Letras de la barra de arriba"],
     ["pname","--pname","Nombres de jugadores (por defecto)"],
-    ["levelbox","--levelbox","Cuadros de cada nivel (copias, enjoyment, récords)"]
+    ["levelbox","--levelbox","Cuadros de cada nivel (copias, enjoyment, récords)"],
+    ["unrated","--unrated","Niveles unrated (Lista+)"]
   ];
   function themeColors(t){
     const c = {...(t.colors||{})};
@@ -661,8 +802,14 @@ body.is-home aside{display:none}
     if (!c.text && t.text) c.text = t.text;
     return c;
   }
+  // Lista+ y Plataforma pueden tener sus propios colores y fondo
+  function effTheme(){
+    const base = state.theme || {}, ctx = loaded ? curCtx() : "main", tt = ctx !== "main" ? (state.tabThemes||{})[ctx] : null;
+    if (!tt) return base;
+    return {...base, colors: {...themeColors(base), ...(tt.colors||{})}, bg: tt.bg || base.bg, bgDim: tt.bg ? (tt.bgDim ?? base.bgDim) : base.bgDim, boxAlpha: tt.boxAlpha ?? base.boxAlpha};
+  }
   function applyTheme(){
-    const t = state.theme || {}, root = document.documentElement, c = themeColors(t);
+    const t = effTheme(), root = document.documentElement, c = themeColors(t);
     loadFonts([t.fontTitle, t.fontBody].filter(Boolean));
     if (FONTS.includes(t.fontTitle)) root.style.setProperty("--display", fontStack(t.fontTitle)); else root.style.removeProperty("--display");
     if (FONTS.includes(t.fontBody)) root.style.setProperty("--body", fontStack(t.fontBody)); else root.style.removeProperty("--body");
@@ -775,7 +922,7 @@ body.is-home aside{display:none}
     { const lg = (state.theme||{}).logo, im = $("#siteLogo"); if (lg){ if (im.getAttribute("src") !== lg) im.src = lg; im.hidden = false; } else { im.hidden = true; im.removeAttribute("src"); } }
     $("#siteTag").textContent = state.tagline || "";
     if (tab === "home" && !homeOn()) tab = "main";
-    { const k = openDemon ? "main" : openPlayer ? "stats" : tab, a = (state.aboutTabs||{})[k] || {};
+    { const k = openDemon ? curCtx() : openPlayer ? "stats" : tab, a = (state.aboutTabs||{})[k] || {};
       $("#aboutTitle").textContent = a.title || "Acerca de la lista";
       $("#aboutText").textContent = a.text || state.about || "Ranking de demons ordenados por dificultad."; }
     $("#homeTab").hidden = !homeOn();
@@ -783,8 +930,25 @@ body.is-home aside{display:none}
     $("#legend").innerHTML = `<b>1–${state.mainSize}</b><span>Lista principal</span><b>${state.mainSize+1}–${state.extSize}</b><span>Lista extendida</span><b>${state.extSize+1}+</b><span>Legacy (sin puntos)</span>`;
     $("#topLinks").innerHTML =
       (state.discordUrl ? `<a class="btn" href="${esc(state.discordUrl)}" target="_blank" rel="noopener">Discord</a>` : "") +
-      (state.submitUrl ? `<a class="btn primary" href="${esc(state.submitUrl)}" target="_blank" rel="noopener">Subir récord</a>` : "");
+      (state.submitUrl ? `<a class="btn primary" href="${esc(state.submitUrl)}" target="_blank" rel="noopener">Subir récord</a>`
+        : `<button class="btn primary${tab === "send" ? " on" : ""}" id="goSend">Subir récord</button>`);
+    { // logo grande cubriendo la izquierda de la barra
+      const th = state.theme || {}, bar = $("#topbar"), cover = th.logoStyle === "cover" && th.logo;
+      bar.classList.toggle("logo-cover", !!cover);
+      bar.classList.toggle("no-title", !!cover && th.logoTitle === false);
+      if (cover){
+        const n = (v, d, lo, hi) => Math.max(lo, Math.min(hi, Number(v ?? d)));
+        bar.style.setProperty("--logoimg", `url('${cssUrl(th.logo)}')`);
+        bar.style.setProperty("--logow", n(th.logoW, 360, 120, 900) + "px");
+        bar.style.setProperty("--logofade", n(th.logoFade, 55, 0, 100) + "%");
+        bar.style.setProperty("--logoblur", n(th.logoBlur, 0, 0, 20) + "px");
+        bar.style.setProperty("--logoscale", n(th.logoBlur, 0, 0, 20) ? 1.08 : 1);
+        bar.style.setProperty("--logoop", n(th.logoOp, 100, 5, 100) / 100);
+        bar.style.setProperty("--logopos", ["left","center","right"].includes(th.logoPos) ? th.logoPos : "center");
+      } else ["--logoimg","--logow","--logofade","--logoblur","--logoscale","--logoop","--logopos"].forEach(k => bar.style.removeProperty(k));
+    }
     document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.tab === tab && !openDemon && !openPlayer && !openUp && !openRun)));
+    $("#goSend")?.setAttribute("aria-pressed", String(tab === "send" && !openDemon && !openPlayer));
     renderAccount();
     $("#pendTab").hidden = !editing;
     if (!editing && tab === "pend") tab = "main";
@@ -810,41 +974,52 @@ body.is-home aside{display:none}
     if (tab === "live"){ v.innerHTML = liveHTML(); bindLive(); if (!live && !liveLoading) loadLive(); return; }
     if (tab === "up"){ v.innerHTML = upListHTML(); bindUpList(); return; }
     if (tab === "stats"){ v.innerHTML = statsHTML(); bindPlayerLinks();
+      document.querySelectorAll("[data-lbctx]").forEach(b => b.onclick = () => { lbCtx = b.dataset.lbctx; render(); });
       document.querySelectorAll("#deptPanel [data-demon]").forEach(x => x.addEventListener("click", () => { openDemon = x.dataset.demon; render(); window.scrollTo({top:0}); }));
       return; }
     if (tab === "roul"){ v.innerHTML = roulHTML(); bindRoul(); return; }
     if (tab === "send"){ v.innerHTML = sendHTML(); bindSend(); return; }
     if (tab === "pend"){ v.innerHTML = pendHTML(); bindPend(); return; }
-    v.innerHTML = listHTML();
-    bindList();
+    if (tab === "fame"){ v.innerHTML = fameHTML(); bindFame(); return; }
+    if (tab === "plus" || tab === "plat"){ v.innerHTML = listHTML(tab); bindList(tab); return; }
+    v.innerHTML = listHTML("main");
+    bindList("main");
   }
 
-  function listHTML(){
-    const all = state.demons.map((d,i) => ({d, pos:i+1}));
+  function listHTML(ctx = "main"){
+    const src = levelsOf(ctx);
+    const all = src.map((d,i) => ({d, pos:i+1}));
     const q = query.trim().toLowerCase();
     const items = (q ? all.filter(x => [x.d.name,x.d.creator,x.d.verifier,x.d.publisher].join(" ").toLowerCase().includes(q)) : all).filter(x => matchTags(x.d));
-    let html = `<div class="section-head"><h2>Lista</h2><span class="count">${all.length} demons</span>
+    const nUnr = ctx === "plus" ? (state.plus||[]).length : 0;
+    const count = ctx === "plus" ? `${all.length} niveles · ${nUnr} unrated` : ctx === "plat" ? `${all.length} ${all.length === 1 ? "nivel" : "niveles"} de plataforma` : `${all.length} demons`;
+    let html = `<div class="section-head"><h2>${CTX_NAME[ctx]}</h2><span class="count">${count}</span>
       <input class="search" id="search" type="search" placeholder="Buscar nivel o creador" value="${esc(query)}" aria-label="Buscar">${tagButton()}</div>${tagBar(all.map(x => x.d))}`;
-    if (!state.demons.length)
-      return html + `<div class="empty"><strong>La lista está vacía</strong>Entra al modo editor y pulsa “Agregar demon” para empezar.</div>`;
+    if (ctx === "plus") html += `<p class="hint" style="margin:-6px 0 12px">Todos los niveles de la Lista más los niveles <b style="color:var(--unrated)">unrated</b> completados en el país. Los puntos se cuentan aparte de la Lista.</p>`;
+    if (ctx === "plat") html += `<p class="hint" style="margin:-6px 0 12px">Niveles de plataforma. Solo cuenta completarlos y sus puntos no suman en la Lista.</p>`;
+    if (!src.length)
+      return html + `<div class="empty"><strong>${ctx === "plat" ? "Todavía no hay niveles de plataforma" : "La lista está vacía"}</strong>${ctx === "plat" ? "Entra al modo editor y pulsa “+ Plataforma”." : "Entra al modo editor y pulsa “Agregar demon” para empezar."}</div>`;
     if (!items.length)
       return html + `<div class="empty"><strong>${q || tagFilter.size ? "Sin resultados" : "Nada en esta sección todavía"}</strong>${q || tagFilter.size ? "Prueba con otro nombre o quita algún tag del filtro." : "Los demons aparecen aquí cuando la lista llega a esas posiciones."}</div>`;
-    html += `<div class="list">`;
+    html += `<div class="list" data-src="${ctx === "plat" ? "plat" : "demons"}">`;
     let lastSec = "main";
     for (const {d,pos} of items){
       const sec = section(pos);
-      if (sec !== lastSec){ html += `<div class="divider">${sec === "ext" ? "Lista Extendida" : "Lista Legacy"}</div>`; lastSec = sec; }
+      if (ctx !== "plat" && sec !== lastSec){ html += `<div class="divider">${sec === "ext" ? "Lista Extendida" : "Lista Legacy"}</div>`; lastSec = sec; }
       const pc = pos<=3 ? " p"+pos : "";
-      const tools = editing ? `<div class="edit-tools" data-stop>
-          ${q || tagFilter.size ? "" : `<span class="drag" data-drag="${d.id}" title="Arrastra para mover" aria-label="Arrastrar para mover">⠿</span>`}
-          <button class="ibtn" data-act="up" data-id="${d.id}" ${pos===1?"disabled":""} aria-label="Subir">▲</button>
-          <button class="ibtn" data-act="down" data-id="${d.id}" ${pos===state.demons.length?"disabled":""} aria-label="Bajar">▼</button>
-          <button class="ibtn" data-act="edit" data-id="${d.id}">Editar</button></div>` :
-        `<div class="pts">${basePoints(pos) ? fmt(basePoints(pos)) : "—"}<small>puntos</small></div>`;
-      html += `<div class="row${d.art ? " has-art" : ""}"${rowArt(d)} role="button" tabindex="0" data-open="${d.id}">
+      const pts = ctxPoints(ctx, pos);
+      const ptsHTML = `<div class="pts">${pts ? fmt(pts) : "—"}<small>puntos</small></div>`;
+      const canEdit = editing && (ctx !== "plus" || d.unrated);
+      const arrows = ctx !== "plus" && !(q || tagFilter.size);
+      const tools = canEdit ? `<div class="edit-tools" data-stop>
+          ${arrows ? `<span class="drag" data-drag="${d.id}" title="Arrastra para mover" aria-label="Arrastrar para mover">⠿</span>` : ""}
+          ${ctx !== "plus" ? `<button class="ibtn" data-act="up" data-ctx="${ctx}" data-id="${d.id}" ${pos===1?"disabled":""} aria-label="Subir">▲</button>
+          <button class="ibtn" data-act="down" data-ctx="${ctx}" data-id="${d.id}" ${pos===src.length?"disabled":""} aria-label="Bajar">▼</button>` : ""}
+          <button class="ibtn" data-act="edit" data-ctx="${ctx}" data-id="${d.id}">Editar</button></div>` : ptsHTML;
+      html += `<div class="row${d.art ? " has-art" : ""}${d.unrated ? " unrated" : ""}"${rowArt(d)} role="button" tabindex="0" data-open="${d.id}">
         <div class="thumbcol">${thumbHTML(d,pos)}${tagsHTML(d, true)}</div>
         <div class="row-main">
-          <div class="row-title"><span class="pos${pc}">#${pos}</span><span class="name">${esc(d.name)}</span></div>
+          <div class="row-title"><span class="pos${pc}">#${pos}</span><span class="name">${esc(d.name)}</span>${d.unrated ? `<span class="chip unr rtag">Unrated</span>` : ""}</div>
           <div class="meta">publicado por ${esc(d.publisher || d.creator || "—")}${d.verifier ? " · verificado por "+esc(d.verifier) : ""}</div>
         </div>
         ${tools}
@@ -853,7 +1028,7 @@ body.is-home aside{display:none}
     return html + `</div>`;
   }
 
-  function bindList(){
+  function bindList(ctx = "main"){
     const s = $("#search");
     if (s) s.addEventListener("input", e => { query = e.target.value; const p = e.target.selectionStart; render(); const n=$("#search"); n.focus(); n.setSelectionRange(p,p); });
     document.querySelectorAll("[data-open]").forEach(r => {
@@ -863,12 +1038,14 @@ body.is-home aside{display:none}
     });
     document.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", e => {
       e.stopPropagation();
-      const i = state.demons.findIndex(d => d.id === b.dataset.id);
-      if (b.dataset.act === "edit") return openDemonForm(state.demons[i]);
+      const c = b.dataset.ctx || "main";
+      if (b.dataset.act === "edit"){ const f = findLevel(b.dataset.id); return f && openDemonForm(f.d, {ctx: f.ctx}); }
+      const key = c === "plat" ? "plat" : "demons", src = state[key] || [];
+      const i = src.findIndex(d => d.id === b.dataset.id);
       const j = b.dataset.act === "up" ? i-1 : i+1;
-      if (j<0 || j>=state.demons.length) return;
-      const arr = state.demons.slice(); [arr[i],arr[j]] = [arr[j],arr[i]];
-      save({...state, demons:arr}, {log:true});
+      if (i<0 || j<0 || j>=src.length) return;
+      const arr = src.slice(); [arr[i],arr[j]] = [arr[j],arr[i]];
+      save({...state, [key]:arr}, {log: key === "demons"});
     }));
     document.querySelectorAll("[data-drag]").forEach(h => h.addEventListener("pointerdown", startDrag));
   }
@@ -878,7 +1055,7 @@ body.is-home aside{display:none}
     if (e.button !== undefined && e.button !== 0) return;
     e.preventDefault(); e.stopPropagation();
     const row = e.target.closest(".row"), list = row.parentElement;
-    const rid = x => x.dataset.open || x.dataset.ropen, key = list.dataset.src === "runs" ? "runs" : "demons";
+    const rid = x => x.dataset.open || x.dataset.ropen, key = list.dataset.src === "runs" ? "runs" : list.dataset.src === "plat" ? "plat" : "demons";
     const before = [...list.querySelectorAll(".row")].map(rid);
     row.classList.add("dragging"); document.body.classList.add("is-dragging");
     let lastY = e.clientY, scrollTimer = null;
@@ -914,14 +1091,17 @@ body.is-home aside{display:none}
   }
 
   function detailHTML(){
-    const i = state.demons.findIndex(d => d.id === openDemon);
-    if (i < 0){ openDemon = null; return listHTML(); }
-    const d = state.demons[i], pos = i+1, sec = section(pos);
-    const chip = sec==="main" ? `<span class="chip">Principal</span>` : sec==="ext" ? `<span class="chip ext">Extendida</span>` : `<span class="chip leg">Legacy</span>`;
+    const f = findLevel(openDemon);
+    if (!f){ openDemon = null; return listHTML(tab === "plus" || tab === "plat" ? tab : "main"); }
+    const d = f.d, pos = f.pos, ctx = f.ctx, sec = section(pos);
+    const secChip = sec==="main" ? `<span class="chip">Principal</span>` : sec==="ext" ? `<span class="chip ext">Extendida</span>` : `<span class="chip leg">Legacy</span>`;
+    const chip = ctx === "plat" ? `<span class="chip plat">Plataforma</span>` : ctx === "plus" ? `<span class="chip unr">Unrated · Lista+</span>${secChip}` : secChip;
     const recs = (d.records||[]).slice(); // en el orden que pongan los moderadores
-    const video = ytLink(d.video), ts = thumbSrc(d), req = reqFor(d,pos);
-    const progOk = basePoints(pos) && pos <= state.mainSize && req < 100;
-    let html = `<button class="back" id="back">← Volver a la lista</button>
+    const video = ytLink(d.video), ts = thumbSrc(d), req = ctx === "plat" ? 100 : reqFor(d,pos);
+    const ptsTop = ctxPoints(ctx, pos);
+    const progOk = ctx !== "plat" && ptsTop && pos <= state.mainSize && req < 100;
+    const backTo = tab === "plus" ? "Lista+" : tab === "plat" ? "Plataforma" : "la lista";
+    let html = `<button class="back" id="back">← Volver a ${backTo}</button>
     ${stageOpen(d)}
     <div class="detail-hero">
       <div class="thumbcol">${ts ? `<div class="thumb"><img src="${esc(ts)}" alt="Miniatura de ${esc(d.name)}"></div>` : `<div class="thumb"><span class="ph">#${pos}</span></div>`}${tagsHTML(d, false)}</div>
@@ -931,10 +1111,10 @@ body.is-home aside{display:none}
         <div class="facts">
           <div class="fact"><span>Publicador</span><b>${esc(d.publisher||"—")}</b></div>
           <div class="fact"><span>Creador(es)</span><b>${esc(d.creator||"—")}</b></div>
-          <div class="fact"><span>Verificador</span><b>${d.verifier?plink(d.verifier.trim()):"—"}</b></div>
+          <div class="fact"><span>Verificador</span><b>${d.verifier?plink(d.verifier.trim()) + devIcon(d.verDevice) + recDate(d.verDate):"—"}</b></div>
           <div class="fact"><span>ID del nivel</span><b>${esc(d.levelId||"—")}</b></div>
-          <div class="fact"><span>List%</span><b>${progOk?req+"%":"100%"}</b></div>
-          <div class="fact"><span>Puntos (100%)</span><b>${basePoints(pos)?fmt(basePoints(pos)):"0"}</b></div>
+          ${ctx === "plat" ? "" : `<div class="fact"><span>List%</span><b>${progOk?req+"%":"100%"}</b></div>`}
+          <div class="fact"><span>Puntos (100%)${ctx === "plus" ? " · Lista+" : ""}</span><b>${ptsTop?fmt(ptsTop):"0"}</b></div>
         </div>
         <div class="btn-row" style="margin-top:14px">
           ${video ? `<a class="btn" href="${esc(video)}" target="_blank" rel="noopener">Ver verificación ↗</a>` : ""}
@@ -946,20 +1126,20 @@ body.is-home aside{display:none}
     </div><div class="lvpage">
     <div class="panel" id="copies" style="margin-top:16px">${copiesHTML(d)}</div>
     <div class="panel" id="opinions" style="margin-top:16px">${opinionsHTML(d)}</div>
-    <div class="section-head" style="margin-top:22px;margin-bottom:0"><h2>Récords</h2><span class="count">${recs.length} ${recs.length===1?"récord":"récords"}${progOk?` · list%: ${req}%`:basePoints(pos)?" · solo cuenta el 100%":""}</span></div>`;
+    <div class="section-head" style="margin-top:22px;margin-bottom:0"><h2>Récords</h2><span class="count">${recs.length} ${recs.length===1?"récord":"récords"}${progOk?` · list%: ${req}%`:ptsTop?" · solo cuenta el 100%":""}</span></div>`;
     if (!recs.length) return html + `<div class="empty" style="margin-top:12px"><strong>Sin récords aún</strong>${editing?"Pulsa “Editar demon” para añadir récords.":"Nadie ha registrado progreso en este nivel."}</div></div>`;
     html += `<div class="tablebox"><table><thead><tr><th>Jugador</th><th>Progreso</th><th>Puntos</th><th>Video</th></tr></thead><tbody>`;
     for (const r of recs){
       const p = Math.max(0,Math.min(100,+r.progress||0));
-      html += `<tr><td>${r.player?plink(r.player.trim()):"—"}</td><td class="num">${p}% <span class="bar"><i class="${p>=100?"full":""}" style="width:${p}%"></i></span></td>
-        <td class="num">${fmt(recordPoints(pos,p,req))}</td>
+      html += `<tr><td>${r.player?plink(r.player.trim()) + devIcon(r.device) + recDate(r.date):"—"}</td><td class="num">${p}% <span class="bar"><i class="${p>=100?"full":""}" style="width:${p}%"></i></span></td>
+        <td class="num">${fmt(recordPointsCtx(ctx,pos,p,req))}</td>
         <td>${r.video?`<a href="${esc(ytLink(r.video))}" target="_blank" rel="noopener">Abrir ↗</a>`:"—"}</td></tr>`;
     }
     return html + `</tbody></table></div></div>`;
   }
   function bindDetail(){ /* links de jugador se enlazan en render */
     $("#back")?.addEventListener("click", () => { openDemon = null; render(); });
-    $("#editThis")?.addEventListener("click", () => openDemonForm(state.demons.find(d=>d.id===openDemon)));
+    $("#editThis")?.addEventListener("click", () => { const f = findLevel(openDemon); if (f) openDemonForm(f.d, {ctx: f.ctx}); });
   }
 
   const plink = name => `<button class="plink" data-player="${esc(name)}"${nameStyle(name)}>${esc(name)}</button>`;
@@ -970,8 +1150,9 @@ body.is-home aside{display:none}
   }
 
   function statsHTML(){
-    const rows = sortedBoard();
-    let html = `<div class="section-head"><h2>Leaderboard</h2><span class="count">${rows.length} jugadores · toca un nombre para ver su perfil</span>
+    const rows = sortedBoard(lbCtx);
+    let html = `<div class="seg" role="group" aria-label="Qué lista" style="margin-bottom:10px">${["main","plus","plat"].map(c => `<button type="button" data-lbctx="${c}" aria-pressed="${lbCtx===c}">${CTX_NAME[c]}</button>`).join("")}</div>
+      <div class="section-head"><h2>Leaderboard${lbCtx === "main" ? "" : " · " + CTX_NAME[lbCtx]}</h2><span class="count">${rows.length} jugadores · toca un nombre para ver su perfil</span>
       <div class="seg" role="group" aria-label="Ordenar por" style="margin:0 0 0 auto">
         <button type="button" data-lbsort="pts" aria-pressed="${lbSort==="pts"}">Puntos</button>
         <button type="button" data-lbsort="count" aria-pressed="${lbSort==="count"}">Más extremes</button>
@@ -987,12 +1168,13 @@ body.is-home aside{display:none}
         <td class="num">${p.entries.filter(e=>e.progress<100 || e.upcoming).length}</td>
         <td>${hardest?esc(hardest.d.name)+` <span class="hint">(#${hardest.pos})</span>`:"—"}</td></tr>`;
     }
-    return html + `</tbody></table></div>` + mapHTML();
+    return html + `</tbody></table></div>` + (lbCtx === "main" ? mapHTML() : "");
   }
 
   function profileHTML(){
     const rows = buildPlayers();
     let p = rows.find(x => x.name.toLowerCase() === openPlayer);
+    if (!p){ const alt = [...buildPlayers("plus"), ...buildPlayers("plat")].find(x => x.name.toLowerCase() === openPlayer); if (alt) p = {name: alt.name, pts: 0, entries: [], runs: [], rank: "—"}; }
     if (!p && me && me.k === openPlayer) p = {name: me.name, pts: 0, entries: [], runs: [], rank: "—"};
     let html = `<button class="back" id="pback">← Volver al leaderboard</button>`;
     if (!p) return html + `<div class="empty"><strong>Jugador no encontrado</strong>Puede que lo hayan renombrado o quitado de la lista.</div>`;
@@ -1023,6 +1205,10 @@ body.is-home aside{display:none}
         parts.length ? parts.map(([label,l]) => `<div class="sub" style="margin:10px 0 6px">${label} (${l.length})</div>${chips(l,withPct)}`).join("") : `<p class="hint" style="margin:0">Ninguno</p>`
       }</div>`;
     };
+    const plusP = buildPlayers("plus").find(x => pkey(x.name) === pkey(p.name));
+    const platP = buildPlayers("plat").find(x => pkey(x.name) === pkey(p.name));
+    const unrDone = plusP ? plusP.entries.filter(e => e.d.unrated && e.progress >= 100).sort((a,b) => a.pos - b.pos) : [];
+    const platDone = platP ? platP.entries.filter(e => e.progress >= 100).sort((a,b) => a.pos - b.pos) : [];
     const info = playerInfo(p.name), ytUrl = ytChannelUrl(info.youtube);
     const isMe = me && me.k === pkey(p.name);
     const bgv = info.bgLevel || "", bgd = !bgv ? null
@@ -1048,6 +1234,8 @@ body.is-home aside{display:none}
        </div>
         <div class="facts">
           <div class="fact"><span>Puntos</span><b>${fmt(p.pts)}</b></div>
+          ${plusP && plusP.pts ? `<div class="fact"><span>Puntos Lista+</span><b>${fmt(plusP.pts)}</b></div>` : ""}
+          ${platP && platP.pts ? `<div class="fact"><span>Puntos plataforma</span><b>${fmt(platP.pts)}</b></div>` : ""}
           <div class="fact"><span>Completados</span><b>${done.length}</b></div>
           <div class="fact"><span>Verificados</span><b>${verified.length}</b></div>
           <div class="fact"><span>En progreso</span><b>${prog.length + upProg.length}</b></div>
@@ -1058,6 +1246,8 @@ body.is-home aside{display:none}
         ${sectionBlock("Completados", done, false)}
         ${sectionBlock("En progreso", prog, true, upProg)}
         <div class="panel"><h3>Hardest runs · ${p.runs.length}</h3>${chips(p.runs.slice().sort((a,b)=>a.pos-b.pos), false)}</div>
+        ${unrDone.length ? `<div class="panel"><h3>Lista+ · unrated · ${unrDone.length}</h3>${chips(unrDone, false)}</div>` : ""}
+        ${platDone.length ? `<div class="panel"><h3>Plataforma · ${platDone.length} · ${fmt(platP.pts)} puntos</h3>${chips(platDone, false)}</div>` : ""}
         ${profilePacksHTML(p.name)}
       </div>`;
     return html;
@@ -2076,7 +2266,11 @@ body.is-home aside{display:none}
     const out = [];
     if (sendKind === "list"){
       state.demons.forEach((d,i) => { if (!q || nameHit(d.name, q) || posQ === i+1) out.push({type:"d", id:d.id, name:d.name, left:"#"+(i+1), right: SEC_NAME[section(i+1)] || ""}); });
-      const lim = out.slice(0, q ? 12 : 6);
+      if (q){
+        plusLevels().forEach((d,i) => { if (d.unrated && (nameHit(d.name, q) || posQ === i+1)) out.push({type:"d", id:d.id, name:d.name, left:"#"+(i+1), right:"Lista+ · unrated"}); });
+        (state.plat||[]).forEach((d,i) => { if (nameHit(d.name, q)) out.push({type:"d", id:d.id, name:d.name, left:"#"+(i+1), right:"Plataforma"}); });
+      }
+      const lim = out.slice(0, q ? 14 : 6);
       if (q){
         (state.upcoming||[]).forEach(u => { if (nameHit(u.name, q)) lim.push({type:"new", baseKind:"up", baseId:u.id, name:u.name, gdId:u.levelId||"", left:"Nuevo", right:"Está en Futuros niveles · agregarlo a la lista"}); });
         (state.runs||[]).forEach(r => { if (nameHit(r.name, q)) lim.push({type:"new", baseKind:"run", baseId:r.id, name:r.name, gdId:r.levelId||"", left:"Nuevo", right:"Está en Hardest runs · agregarlo a la lista"}); });
@@ -2098,8 +2292,9 @@ body.is-home aside{display:none}
     }).join("");
   }
   function levelRule(id){
-    const i = state.demons.findIndex(d => d.id === id); if (i < 0) return {min:100, text:""};
-    const d = state.demons[i], pos = i+1, req = reqFor(d,pos);
+    const f = findLevel(id); if (!f) return {min:100, text:""};
+    if (f.ctx === "plat") return {min:100, text:"En los niveles de plataforma solo cuenta completarlos (100%)."};
+    const d = f.d, pos = f.pos, req = reqFor(d,pos);
     if (pos <= state.mainSize && req < 100) return {min:req, text:`Este nivel acepta progresos desde ${req}% (list%) o el 100%.`};
     return {min:100, text: pos <= state.mainSize ? "En este nivel solo cuenta el 100%." : "Fuera de la lista principal solo cuenta el 100%."};
   }
@@ -2126,9 +2321,10 @@ body.is-home aside{display:none}
         ${sendKind === "run" ? `<label class="f">Desde (%)<input id="s_from" type="number" min="0" max="99" required value="20"></label>` : ""}
         <label class="f">${sendKind === "run" ? "Hasta (%)" : "Progreso (%)"}<input id="s_pr" type="number" min="1" max="100" required value="100"></label>
         <label class="f">Jugador<input value="${esc(me.name)}" disabled></label>
+        <label class="f">Dispositivo<select id="s_dev"><option value="pc">PC</option><option value="mobile">Teléfono</option></select></label>
       </div>
-      <label class="f" style="margin-top:12px">Link del video de YouTube
-        <input id="s_vid" type="url" required placeholder="https://www.youtube.com/watch?v=…"></label>
+      <label class="f" style="margin-top:12px">Link del video <span class="hint">YouTube o Medal</span>
+        <input id="s_vid" type="url" required placeholder="https://www.youtube.com/watch?v=… o https://medal.tv/…"></label>
       <label class="f" style="margin-top:12px">Nota para los moderadores <span class="hint">opcional</span>
         <input id="s_note" maxlength="80" placeholder="Ej. el raw footage está en la descripción"></label>
       <div class="foot"><span class="status" id="s_st"></span><button class="btn primary" type="submit">Enviar récord</button></div>
@@ -2214,7 +2410,7 @@ body.is-home aside{display:none}
       if (!pk){ st.textContent = "Busca el nivel y tócalo para elegirlo."; return; }
       let levelName = "", levelId = pk.id, kind = sendKind, extra = {};
       if (pk.type === "d"){
-        const d = state.demons.find(x => x.id === pk.id); if (!d){ st.textContent = "Ese nivel ya no está en la lista."; return; }
+        const d = (findLevel(pk.id)||{}).d; if (!d){ st.textContent = "Ese nivel ya no está en la lista."; return; }
         const rule = levelRule(d.id);
         if (progress < 100 && progress < rule.min){ st.textContent = rule.text; return; }
         levelName = d.name;
@@ -2236,7 +2432,7 @@ body.is-home aside{display:none}
       if (sendKind === "run" && !(from >= 0 && from < progress)){ st.textContent = "El run debe empezar antes de donde termina (ej. 20 a 100)."; return; }
       st.textContent = "Enviando…";
       try {
-        await api("/api/envios", {kind, levelId, levelName, progress: kind === "new" ? 100 : progress, from, video: $("#s_vid").value.trim(), note: $("#s_note").value.trim(), ...extra});
+        await api("/api/envios", {kind, levelId, levelName, progress: kind === "new" ? 100 : progress, from, video: $("#s_vid").value.trim(), note: $("#s_note").value.trim(), device: $("#s_dev").value, ...extra});
         st.textContent = kind === "new" ? "¡Enviado! Un moderador revisará el nivel y lo agregará a la lista." : "¡Enviado! Un moderador lo revisará pronto.";
         $("#s_vid").value = ""; $("#s_note").value = ""; $("#s_new").value = ""; $("#s_gid").value = "";
         sendPick = null; q.value = ""; showRes(); upd();
@@ -2267,9 +2463,9 @@ body.is-home aside{display:none}
       return {isNew: true, base, text: `Nivel nuevo para la lista (ID ${x.gdId})${base ? `, ahora está en ${x.baseKind === "up" ? "Futuros niveles" : "Hardest runs"}` : ""}. Al tocar “Revisar y agregar” completas los creadores, las tags y la posición; ${x.player} queda como su primer vencedor.`};
     }
     if (x.kind === "copy"){
-      const i = state.demons.findIndex(d => d.id === x.levelId); if (i < 0) return null;
-      const d = state.demons[i], dup = (d.copies||[]).some(c => String(c.gdId) === String(x.gdId));
-      return {d, pos: i+1, text: dup ? "Esa ID ya está en las copias de este nivel." : "Copia nueva para este nivel"};
+      const fl = findLevel(x.levelId); if (!fl) return null;
+      const d = fl.d, dup = (d.copies||[]).some(c => String(c.gdId) === String(x.gdId));
+      return {d, pos: fl.pos, ctx: fl.ctx, text: dup ? "Esa ID ya está en las copias de este nivel." : "Copia nueva para este nivel"};
     }
     if (x.kind === "run"){
       const runs = state.runs||[];
@@ -2288,10 +2484,10 @@ body.is-home aside{display:none}
       const u = (state.upcoming||[]).find(y => y.id === x.levelId);
       return u ? {u, text: u.player ? `Ahora: ${u.player} con ${clampPct(u.progress)}%` : "Nadie tiene progreso registrado"} : null;
     }
-    const i = state.demons.findIndex(d => d.id === x.levelId); if (i < 0) return null;
-    const d = state.demons[i], cur = (d.records||[]).find(r => pkey(r.player) === pkey(x.player));
+    const fl = findLevel(x.levelId); if (!fl) return null;
+    const d = fl.d, cur = (d.records||[]).find(r => pkey(r.player) === pkey(x.player));
     const verif = pkey(d.verifier) === pkey(x.player);
-    return {d, pos:i+1, text: verif ? "Este jugador es el verificador del nivel" : cur ? `Ya tiene ${cur.progress}% en este nivel` : "Récord nuevo para este jugador"};
+    return {d, pos:fl.pos, ctx:fl.ctx, text: verif ? "Este jugador es el verificador del nivel" : cur ? `Ya tiene ${cur.progress}% en este nivel` : "Récord nuevo para este jugador"};
   }
   function pendHTML(){
     let html = `<div class="section-head"><h2>Récords pendientes</h2><span class="count">${pending ? pending.length : 0} por revisar</span>
@@ -2301,9 +2497,9 @@ body.is-home aside{display:none}
     if (!pending.length) return html + `<div class="empty"><strong>No hay récords pendientes</strong>Cuando un jugador envíe uno, aparecerá aquí.</div>`;
     return html + `<div class="sublist">${pending.map(x => {
       const t = subTarget(x);
-      const where = !t ? "" : x.kind === "new" ? (t.exists ? `#${t.pos} · ya en la lista` : "Nivel nuevo en la lista") : x.kind === "copy" ? `#${t.pos} · copia permitida` : x.kind === "run" ? (t.isNew ? "Hardest run nuevo" : `Hardest runs #${t.pos}`) : x.kind === "up" ? (t.isNew ? "Futuro nivel nuevo" : "Futuro nivel") : `#${t.pos} · ${section(t.pos)==="main"?"Lista principal":section(t.pos)==="ext"?"Lista extendida":"Legacy"}`;
+      const where = !t ? "" : x.kind === "new" ? (t.exists ? `#${t.pos} · ya en la lista` : "Nivel nuevo en la lista") : x.kind === "copy" ? `#${t.pos} · copia permitida` : x.kind === "run" ? (t.isNew ? "Hardest run nuevo" : `Hardest runs #${t.pos}`) : x.kind === "up" ? (t.isNew ? "Futuro nivel nuevo" : "Futuro nivel") : t.ctx === "plat" ? `Plataforma #${t.pos}` : t.ctx === "plus" ? `Lista+ #${t.pos} · unrated` : `#${t.pos} · ${section(t.pos)==="main"?"Lista principal":section(t.pos)==="ext"?"Lista extendida":"Legacy"}`;
       return `<div class="subitem">${avHTML(x.player, playerAvatar(x.player), 40)}<div class="stxt">
-        <div class="sl">${plink(x.player)} · ${esc(x.levelName)} · ${x.kind === "copy" ? `${esc(copyTypeName(x.copyType))} · ID ${esc(x.gdId)}` : (x.kind === "run" ? x.from + "–" : "") + x.progress + "%"}</div>
+        <div class="sl">${plink(x.player)}${x.kind === "copy" || x.kind === "run" || x.kind === "up" ? "" : devIcon(x.device)} · ${esc(x.levelName)} · ${x.kind === "copy" ? `${esc(copyTypeName(x.copyType))} · ID ${esc(x.gdId)}` : (x.kind === "run" ? x.from + "–" : "") + x.progress + "%"}</div>
         <div class="sm">${where ? esc(where) + " · " : ""}enviado ${new Date(x.date).toLocaleString("es")}</div>
         ${t ? `<div class="sm">${esc(t.text)}</div>` : `<div class="warn">Ese nivel ya no existe en la lista. Solo se puede rechazar.</div>`}
         ${x.note ? `<div class="sm">Nota: “${esc(x.note)}”</div>` : ""}</div>
@@ -2316,13 +2512,15 @@ body.is-home aside{display:none}
   function notifyDiscord(x){
     if (state.discordNotify === false || x.kind === "copy") return;
     const md = v => String(v || "").replace(/([*_~`|>\\])/g, "\\$1");
-    const pos = x.kind === "new" ? state.demons.findIndex(d => String(d.levelId||"") === String(x.gdId)) + 1 : state.demons.findIndex(d => d.id === x.levelId) + 1;
+    const fl = x.kind === "new" ? null : findLevel(x.levelId);
+    const pos = x.kind === "new" ? state.demons.findIndex(d => String(d.levelId||"") === String(x.gdId)) + 1 : fl && fl.ctx === "main" ? fl.pos : 0;
+    const where = fl && fl.ctx !== "main" ? ` (${CTX_NAME[fl.ctx]} #${fl.pos})` : "";
     let text;
     if (x.kind === "new") text = `🥇 El jugador **${md(x.player)}** ha sido el primer vencedor de **${md(x.levelName)}** en el país${pos ? ` (#${pos})` : ""}`;
     else if (x.kind === "run") text = `🔥 **${md(x.player)}** hizo un run de ${x.from||0}–${x.progress}% en **${md(x.levelName)}** (Hardest runs)`;
     else if (x.kind === "up") text = `⏳ **${md(x.player)}** tiene ${x.progress}% en **${md(x.levelName)}** (Futuros niveles)`;
-    else if (x.progress >= 100) text = `🏆 **${md(x.player)}** completó **${md(x.levelName)}**${pos ? ` (#${pos})` : ""}`;
-    else text = `📈 **${md(x.player)}** consiguió ${x.progress}% en **${md(x.levelName)}**${pos ? ` (#${pos})` : ""}`;
+    else if (x.progress >= 100) text = `🏆 **${md(x.player)}** completó **${md(x.levelName)}**${pos ? ` (#${pos})` : where}`;
+    else text = `📈 **${md(x.player)}** consiguió ${x.progress}% en **${md(x.levelName)}**${pos ? ` (#${pos})` : where}`;
     fetch("/api/discord", {method:"POST", headers:{"content-type":"application/json","x-admin-password":password}, body: JSON.stringify({text, video: x.video || ""})}).catch(() => {});
   }
   async function dropSub(id){
@@ -2345,23 +2543,32 @@ body.is-home aside{display:none}
       if (x.kind === "new" && t.isNew){
         const baseKey = t.base ? (x.baseKind === "up" ? "u:" : "r:") + t.base.id : "";
         const pre = baseKey ? (levelSource(baseKey, "d") || {}) : {};
-        openDemonForm(null, {prefill: {...pre, name: x.levelName, levelId: String(x.gdId), verifier: x.player, video: x.video}, moveFrom: baseKey || null, removeDefault: true, fromSub: x});
+        openDemonForm(null, {prefill: {...pre, name: x.levelName, levelId: String(x.gdId), verifier: x.player, video: x.video, verDevice: x.device === "mobile" ? "mobile" : undefined, verDate: undefined, vthumb: undefined}, moveFrom: baseKey || null, removeDefault: true, fromSub: x});
         return;
       }
       b.disabled = true;
+      // récord nuevo: fecha de subida del video y si fue en PC o teléfono
+      const extra = {};
+      if (x.device === "mobile") extra.device = "mobile";
+      if (["list","new"].includes(x.kind || "list") && /^https?:\/\//i.test(x.video || "")){
+        b.textContent = "Buscando fecha…";
+        const info = await videoInfo(x.video);
+        if (info && /^\d{4}-\d{2}-\d{2}$/.test(info.date||"")) extra.date = info.date;
+        if (info && info.thumb && !ytId(x.video)) extra.vthumb = info.thumb;
+      }
+      const withRec = (r, prog) => { const o = {...r, progress: prog, video: x.video, ...extra}; if (!extra.device) delete o.device; if (!extra.date) delete o.date; if (!extra.vthumb) delete o.vthumb; return o; };
       let next;
       if (x.kind === "new"){
         next = {...state, demons: state.demons.map(d => {
           if (d.id !== t.d.id || pkey(d.verifier) === pkey(x.player)) return d;
           const recs = (d.records||[]).slice(), i = recs.findIndex(r => pkey(r.player) === pkey(x.player));
-          if (i < 0) recs.push({player:x.player, progress:100, video:x.video}); else recs[i] = {...recs[i], progress:100, video:x.video};
+          if (i < 0) recs.push(withRec({player:x.player}, 100)); else recs[i] = withRec(recs[i], 100);
           return {...d, records:recs};
         })};
         x = {...x, kind:"list", levelId: t.d.id, levelName: t.d.name};
       } else if (x.kind === "copy"){
-        next = {...state, demons: state.demons.map(d => d.id !== x.levelId ? d
-          : (d.copies||[]).some(c => String(c.gdId) === String(x.gdId)) ? d
-          : {...d, copies: [...(d.copies||[]), {type: x.copyType, gdId: String(x.gdId), note: x.note || ""}]})};
+        next = mapLevel(state, x.levelId, d => (d.copies||[]).some(c => String(c.gdId) === String(x.gdId)) ? d
+          : {...d, copies: [...(d.copies||[]), {type: x.copyType, gdId: String(x.gdId), note: x.note || ""}]});
       } else if (x.kind === "run"){
         const rec = {player:x.player, from:x.from||0, to:x.progress, video:x.video};
         if (t.isNew){
@@ -2386,13 +2593,12 @@ body.is-home aside{display:none}
           next = {...state, upcoming: state.upcoming.map(u => u.id === id ? {...u, player:x.player, progress:x.progress, video:x.video, pmode:"", runs:0} : u)};
         }
       } else {
-        next = {...state, demons: state.demons.map(d => {
-          if (d.id !== x.levelId) return d;
+        next = mapLevel(state, x.levelId, d => {
           const recs = (d.records||[]).slice(), i = recs.findIndex(r => pkey(r.player) === pkey(x.player));
-          if (i < 0) recs.push({player:x.player, progress:x.progress, video:x.video});
-          else if (x.progress >= (+recs[i].progress||0)) recs[i] = {...recs[i], progress:x.progress, video:x.video};
+          if (i < 0) recs.push(withRec({player:x.player}, x.progress));
+          else if (x.progress >= (+recs[i].progress||0)) recs[i] = withRec(recs[i], x.progress);
           return {...d, records:recs};
-        })};
+        });
       }
       const ok = await save(next);
       if (!ok){ b.disabled = false; return; }
@@ -2466,12 +2672,13 @@ body.is-home aside{display:none}
       const lv = map.get(dep);
       p.entries.filter(e => e.progress >= 100 && !e.upcoming).forEach(e => {
         if (!lv.has(e.d.id)) lv.set(e.d.id, {d: e.d, pos: e.pos, players: []});
-        lv.get(e.d.id).players.push({name: p.name, video: e.video || "", verified: !!e.verified, ord: e.ord ?? 999});
+        lv.get(e.d.id).players.push({name: p.name, video: e.video || "", vthumb: e.vthumb || "", date: e.date || "", verified: !!e.verified, ord: e.ord ?? 999});
       });
     });
     // Dentro de cada nivel, primero quien se lo pasó antes (verificador y luego los récords en el orden en que se agregaron)
     const out = new Map();
-    map.forEach((lv, id) => out.set(id, [...lv.values()].map(x => (x.players.sort((a,b) => a.ord - b.ord), x)).sort((a,b) => a.pos - b.pos)));
+    const first = (a,b) => (a.verified !== b.verified ? (a.verified ? -1 : 1) : 0) || (a.date && b.date && a.date !== b.date ? a.date.localeCompare(b.date) : 0) || a.ord - b.ord;
+    map.forEach((lv, id) => out.set(id, [...lv.values()].map(x => (x.players.sort(first), x)).sort((a,b) => a.pos - b.pos)));
     return out;
   }
   function mapHTML(){
@@ -2485,8 +2692,8 @@ body.is-home aside{display:none}
         svg += `<g class="dept empty" data-tip-title="${esc(d.name)}" data-tip="Nadie de este departamento ha completado un extreme todavía."><path class="fill" d="${d.d}"/><path class="dept-out" d="${d.d}"/><text x="${d.cx}" y="${d.cy}">?</text></g>`;
         continue;
       }
-      const vid = t.players.find(p => ytThumb(p.video)) || {}; // el primer vencedor del departamento que tenga video
-      const img = ytThumb(vid.video) || profileImg(t.d);
+      const vid = t.players.find(p => ytThumb(p.video) || p.vthumb) || {}; // el primer vencedor del departamento que tenga video
+      const img = ytThumb(vid.video) || vid.vthumb || profileImg(t.d);
       const [x0,y0,x1,y1] = d.box;
       svg += `<g class="dept on${openDept === d.id ? " sel" : ""}" data-dept="${d.id}" tabindex="0" role="button" aria-label="${esc(d.name)}" data-tip-title="${esc(d.name)}" data-tip="${esc(tipText(d.id))}">
         <path d="${d.d}" fill="#111"/>
@@ -2500,8 +2707,8 @@ body.is-home aside{display:none}
       const list = data.get(openDept), players = buildPlayers().filter(p => playerInfo(p.name).dept === openDept);
       html += `<div class="panel deptpanel" id="deptPanel"><div style="display:flex;align-items:baseline;gap:8px"><h3 style="margin:0;margin-right:auto">${esc(deptName(openDept))} · ${list.length} ${list.length === 1 ? "nivel completado" : "niveles completados"}</h3><button type="button" class="ibtn" data-dept="${openDept}">Cerrar</button></div>
         <div class="lvrows" style="margin-top:10px">${list.map(x => {
-          const vid = x.players.find(p => ytThumb(p.video)) || {};
-          const src = ytThumb(vid.video) || profileImg(x.d);
+          const vid = x.players.find(p => ytThumb(p.video) || p.vthumb) || {};
+          const src = ytThumb(vid.video) || vid.vthumb || profileImg(x.d);
           return `<button class="lvrow" data-demon="${x.d.id}"><span class="lvimg${src ? " has" : ""}"${src ? ` style="--img:url('${cssUrl(src)}')"` : ""}></span><span class="lvpos">#${x.pos}</span><span class="lvname">${esc(x.d.name)}</span><span class="lvpts">${esc(x.players.map(p => p.name).join(", "))}</span></button>`;
         }).join("")}</div>
         <div class="sub" style="margin:14px 0 6px">Jugadores de ${esc(deptName(openDept))} (${players.length})</div>
@@ -2511,8 +2718,8 @@ body.is-home aside{display:none}
   }
 
   // ---------- orden del leaderboard ----------
-  function sortedBoard(){
-    const rows = buildPlayers().map(p => {
+  function sortedBoard(ctx = "main"){
+    const rows = buildPlayers(ctx).filter(p => ctx === "main" || p.entries.length).map(p => {
       const done = p.entries.filter(e => e.progress >= 100 && !e.upcoming);
       return {p, count: done.length, best: done.reduce((m, e) => Math.min(m, e.pos), Infinity)};
     });
@@ -2800,7 +3007,73 @@ body.is-home aside{display:none}
   // ---------- guardar ----------
   let saving = Promise.resolve();
   function setStatus(msg, cls=""){ const s=$("#saveStatus"); s.textContent=msg; s.className="status "+cls; }
+  // ---------- changelog en Discord ----------
+  const CL_TYPES = [
+    ["top1","Nuevo top 1","Cuando un nivel llega al #1 (agregado o movido)"],
+    ["add","Nivel nuevo","Cuando se agrega un nivel a la lista"],
+    ["up","Sube de puesto","Cuando se mueve un nivel hacia arriba"],
+    ["down","Baja de puesto","Cuando se mueve un nivel hacia abajo"],
+    ["secDown","Cambia de sección (baja)","Cuando otros niveles lo empujan a la extendida o a legacy"],
+    ["secUp","Cambia de sección (sube)","Cuando regresa a la principal o a la extendida"],
+    ["remove","Quitado de la lista","Cuando se borra un nivel"]
+  ];
+  const CL_DEFAULT = {
+    top1: "👑 **{nivel}** es el nuevo **top 1** de la lista, por encima de **{debajo}**.",
+    add: "🆕 **{nivel}** fue colocado en el puesto **#{puesto}**, por encima de **{debajo}** y por debajo de **{encima}**.",
+    up: "⬆️ **{nivel}** subió del #{antes} al **#{puesto}**, por encima de **{debajo}**.",
+    down: "⬇️ **{nivel}** bajó del #{antes} al **#{puesto}**, por debajo de **{encima}**.",
+    secDown: "📉 **{nivel}** pasó a la {seccion} (#{puesto}).",
+    secUp: "📈 **{nivel}** subió a la {seccion} (#{puesto}).",
+    remove: "❌ **{nivel}** fue quitado de la lista (estaba en el #{antes})."
+  };
+  const clCfg = () => ({on: !!(state.clDiscord && state.clDiscord.on), tpl: {...CL_DEFAULT, ...((state.clDiscord||{}).tpl||{})}});
+  // Niveles que de verdad se movieron (no los que solo se corrieron un puesto): los que quedan fuera
+  // de la subsecuencia creciente más larga de sus puestos anteriores
+  function listMoves(oldArr, newArr, cfg){
+    const secOf = pos => pos <= cfg.mainSize ? "main" : pos <= cfg.extSize ? "ext" : "leg";
+    const oldPos = new Map(oldArr.map((d,i) => [d.id, i+1]));
+    const newIds = new Set(newArr.map(d => d.id));
+    const common = newArr.filter(d => oldPos.has(d.id)), seq = common.map(d => oldPos.get(d.id));
+    const tails = [], prev = new Array(seq.length).fill(-1), idx = [];
+    seq.forEach((v, i) => {
+      let lo = 0, hi = tails.length;
+      while (lo < hi){ const m = (lo + hi) >> 1; if (seq[idx[m]] < v) lo = m + 1; else hi = m; }
+      prev[i] = lo > 0 ? idx[lo-1] : -1; idx[lo] = i; tails[lo] = v;
+    });
+    const stay = new Set(); for (let i = idx[tails.length-1] ?? -1; i >= 0; i = prev[i]) stay.add(common[i].id);
+    const ev = [], at = i => newArr[i] ? newArr[i].name : "";
+    newArr.forEach((d, i) => {
+      const pos = i+1, info = {d, pos, above: at(i-1), below: at(i+1), sec: secOf(pos)};
+      if (!oldPos.has(d.id)) return ev.push({...info, type: pos === 1 ? "top1" : "add"});
+      const before = oldPos.get(d.id), secBefore = secOf(before);
+      if (!stay.has(d.id) && before !== pos) return ev.push({...info, before, secBefore, type: pos < before ? (pos === 1 ? "top1" : "up") : "down"});
+      if (secBefore !== info.sec) ev.push({...info, before, secBefore, type: SEC_RANK[info.sec] > SEC_RANK[secBefore] ? "secDown" : "secUp"});
+    });
+    oldArr.forEach(d => { if (!newIds.has(d.id)) ev.push({d, before: oldPos.get(d.id), type: "remove", pos: 0, above: "", below: "", sec: ""}); });
+    return ev;
+  }
+  function clLine(e, tpl){
+    const md = v => String(v || "").replace(/([*_~`|>\\])/g, "\\$1");
+    const vars = {nivel: md(e.d.name), puesto: e.pos || "", antes: e.before || "", encima: md(e.above) || "nadie", debajo: md(e.below) || "nadie",
+      seccion: SEC_NAME[e.sec] || "", seccion_antes: SEC_NAME[e.secBefore] || "", creador: md(e.d.creator || e.d.publisher || "—"), verificador: md(e.d.verifier || "—")};
+    return String(tpl[e.type] || "").replace(/\{(\w+)\}/g, (m, k) => k in vars ? vars[k] : m);
+  }
+  function sendChangelog(lines){
+    if (!lines.length) return;
+    const extra = lines.length > 15 ? `\n…y ${lines.length - 15} cambios más.` : "";
+    fetch("/api/discord", {method:"POST", headers:{"content-type":"application/json","x-admin-password":password}, body: JSON.stringify({channel:"changelog", text: lines.slice(0, 15).join("\n") + extra})}).catch(() => {});
+  }
   function save(next, opts={}){
+    let clLines = [];
+    if (opts.log && clCfg().on && next.demons !== state.demons){
+      const tpl = clCfg().tpl;
+      clLines = listMoves(state.demons||[], next.demons||[], next).map(e => clLine(e, tpl)).filter(Boolean);
+    }
+    if ((next.plus||[]).length && next.demons !== state.demons){
+      const alive = new Set(next.demons.map(d => d.id)), old = state.demons;
+      const fix = a => { if (!a || alive.has(a)) return a || ""; let i = old.findIndex(d => d.id === a); while (--i >= 0) if (alive.has(old[i].id)) return old[i].id; return ""; };
+      if (next.plus.some(u => u.after && !alive.has(u.after))) next = {...next, plus: next.plus.map(u => ({...u, after: fix(u.after)}))};
+    }
     if (opts.log){
       const entries = diffChanges(state.demons||[], next.demons||[], next);
       if (entries.length) next = {...next, changelog:[...entries, ...(next.changelog||[])]};
@@ -2830,6 +3103,7 @@ body.is-home aside{display:none}
       })
       .catch(() => { setStatus("No se guardó: revisa tu conexión.","err"); return false; })
       .finally(() => { pendingSaves--; });
+    if (clLines.length) saving.then(ok => { if (ok) sendChangelog(clLines); });
     return saving;
   }
 
@@ -2840,6 +3114,8 @@ body.is-home aside{display:none}
     state.demons = (state.demons||[]).map(x => ({records:[], ...x}));
     state.upcoming = Array.isArray(state.upcoming) ? state.upcoming : [];
     state.runs = (Array.isArray(state.runs) ? state.runs : []).map(x => ({records:[], ...x}));
+    state.plus = (Array.isArray(state.plus) ? state.plus : []).map(x => ({records:[], ...x, unrated:true}));
+    state.plat = (Array.isArray(state.plat) ? state.plat : []).map(x => ({records:[], ...x}));
     state.accounts = Array.isArray(state.accounts) ? state.accounts : [];
     state.changelog = Array.isArray(state.changelog) ? state.changelog : [];
     state.mods = Array.isArray(state.mods) ? state.mods : [];
@@ -2931,10 +3207,23 @@ body.is-home aside{display:none}
     });
   }
   function recRow(r={player:"",progress:100,video:""}){
-    return `<div class="rec-edit">${rowHandle}<input placeholder="Jugador" value="${esc(r.player)}" data-k="player" aria-label="Jugador">
+    return `<div class="rec-edit" data-ov="${esc(r.video||"")}" data-od="${esc(r.date||"")}" data-vt="${esc(r.vthumb||"")}">${rowHandle}<input placeholder="Jugador" value="${esc(r.player)}" data-k="player" aria-label="Jugador">
       <input type="number" min="0" max="100" value="${esc(r.progress)}" data-k="progress" aria-label="Progreso %">
-      <input class="v" placeholder="Video (link de YouTube)" value="${esc(r.video)}" data-k="video" aria-label="Video">
-      <button type="button" class="ibtn" data-del aria-label="Quitar récord">✕</button></div>`;
+      <input class="v" placeholder="Video (YouTube o Medal)" value="${esc(r.video)}" data-k="video" aria-label="Video">
+      <button type="button" class="ibtn" data-del aria-label="Quitar récord">✕</button>
+      <div class="rec-x"><select data-k="device" aria-label="Dispositivo"><option value="pc">PC</option><option value="mobile" ${r.device === "mobile" ? "selected" : ""}>Teléfono</option></select>
+        <input type="date" data-k="date" value="${esc(r.date||"")}" aria-label="Fecha"><span class="hint">fecha vacía = la de subida del video</span></div></div>`;
+  }
+  // Lee una fila de récord; si cambió el video, la fecha y la miniatura se vuelven a buscar
+  function readRecRow(r){
+    const g = k => r.querySelector(`[data-k="${k}"]`).value.trim();
+    const video = g("video"), changed = video !== (r.dataset.ov || "");
+    let date = g("date"); if (changed && date === (r.dataset.od || "")) date = "";
+    const out = {player: g("player"), progress: Math.max(0, Math.min(100, Number(g("progress"))||0)), video};
+    if (g("device") === "mobile") out.device = "mobile";
+    if (date) out.date = date;
+    if (!changed && r.dataset.vt) out.vthumb = r.dataset.vt;
+    return out;
   }
 
   // ---------- pasar niveles entre la lista, futuros niveles y hardest runs ----------
@@ -3023,24 +3312,30 @@ body.is-home aside{display:none}
 
   function openDemonForm(d, opts={}){
     const isNew = !d;
+    const ctx = opts.ctx || (d && findLevel(d.id) ? findLevel(d.id).ctx : "main");
     d = d || {id:uid(), name:"", creator:"", publisher:"", verifier:"", levelId:"", req:null, video:"", thumb:"", notes:"", records:[], ...(opts.prefill||{})};
-    const showFill = isNew && !opts.prefill;
-    const curPos = isNew ? state.demons.length+1 : state.demons.findIndex(x=>x.id===d.id)+1;
-    const max = isNew ? state.demons.length+1 : state.demons.length;
-    modal(`<h3>${isNew?"Agregar demon":"Editar demon"}</h3>
+    const showFill = isNew && !opts.prefill && ctx === "main";
+    const pool = levelsOf(ctx);
+    const curPos = isNew ? pool.length+1 : pool.findIndex(x=>x.id===d.id)+1;
+    const max = isNew ? pool.length+1 : pool.length;
+    const title = ctx === "plus" ? (isNew ? "Agregar nivel unrated (Lista+)" : "Editar nivel unrated") : ctx === "plat" ? (isNew ? "Agregar nivel de plataforma" : "Editar nivel de plataforma") : (isNew ? "Agregar demon" : "Editar demon");
+    modal(`<h3>${title}</h3>
+      ${ctx === "plus" ? `<p class="hint" style="margin-top:0">La posición es la de la Lista+. El nivel queda pegado debajo del nivel de la Lista que tenga encima, y no cambia nada de la Lista.</p>` : ""}
       <form id="df">
       ${opts.fromSub ? `<p class="hint" style="margin-top:0">Nivel enviado por <b>${esc(opts.fromSub.player)}</b>. Completa los creadores, las tags, la imagen y la posición. Al agregarlo, ${esc(opts.fromSub.player)} queda como su primer vencedor y se avisa en Discord.</p>` : moveNotice(opts)}
       ${showFill ? fillSelect("d", "f") : ""}
       <div class="grid2">
         <label class="f">Nombre del nivel<input id="f_name" required value="${esc(d.name)}"></label>
-        <label class="f">Posición (1–${max})<input id="f_pos" type="number" min="1" max="${max}" value="${curPos}">
-          <span class="btn-row" style="gap:4px;margin-top:2px"><button type="button" class="ibtn" data-sec="main">Final de principal</button><button type="button" class="ibtn" data-sec="ext">Final de extendida</button><button type="button" class="ibtn" data-sec="leg">Final de legacy</button></span></label>
+        <label class="f">Posición${ctx === "plus" ? " en Lista+" : ""} (1–${max})<input id="f_pos" type="number" min="1" max="${max}" value="${curPos}">
+          ${ctx === "plat" ? "" : `<span class="btn-row" style="gap:4px;margin-top:2px"><button type="button" class="ibtn" data-sec="main">Final de principal</button><button type="button" class="ibtn" data-sec="ext">Final de extendida</button><button type="button" class="ibtn" data-sec="leg">Final de legacy</button></span>`}</label>
         <label class="f">Publicador<input id="f_pub" value="${esc(d.publisher)}"></label>
         <label class="f">Creador(es)<input id="f_cre" value="${esc(d.creator)}"></label>
         <label class="f">Verificador<input id="f_ver" value="${esc(d.verifier)}"></label>
+        <label class="f">Dispositivo del verificador<select id="f_vdev"><option value="pc">PC</option><option value="mobile" ${d.verDevice === "mobile" ? "selected" : ""}>Teléfono</option></select></label>
+        <label class="f">Fecha de verificación <span class="hint">vacía = la de subida del video</span><input id="f_vdate" type="date" value="${esc(d.verDate||"")}"></label>
         <label class="f">ID del nivel<input id="f_lid" value="${esc(d.levelId)}"></label>
-        <label class="f">List% <span class="hint">solo top ${state.mainSize}; vacío = solo 100%</span><input id="f_req" type="number" min="1" max="99" placeholder="Solo 100%" value="${(+d.req>=1 && +d.req<100)?esc(d.req):""}"></label>
-        <label class="f">Video de verificación<input id="f_vid" placeholder="Link de YouTube" value="${esc(d.video)}"></label>
+        <label class="f"${ctx === "plat" ? " hidden" : ""}>List% <span class="hint">solo top ${state.mainSize}; vacío = solo 100%</span><input id="f_req" type="number" min="1" max="99" placeholder="Solo 100%" value="${(+d.req>=1 && +d.req<100)?esc(d.req):""}"></label>
+        <label class="f">Video de verificación<input id="f_vid" placeholder="Link de YouTube o Medal" value="${esc(d.video)}"></label>
       </div>
       <label class="f" style="margin-top:12px">Miniatura personalizada <span class="hint">Opcional. Si la dejas vacía se usa la del video de YouTube.</span>
         ${imgField("f_thumb", d.thumb, "URL de una imagen")}</label>
@@ -3066,7 +3361,7 @@ body.is-home aside{display:none}
       const bindCopyDel = () => document.querySelectorAll("#copyRows [data-cdel]").forEach(b => b.onclick = () => b.closest(".copy-edit").remove());
       $("#addCopy").onclick = () => { $("#copyRows").insertAdjacentHTML("beforeend", copyRow()); bindCopyDel(); };
       bindCopyDel();
-      const others = isNew ? state.demons.length : state.demons.length - 1;
+      const others = isNew ? pool.length : pool.length - 1;
       document.querySelectorAll("[data-sec]").forEach(b => b.onclick = () => {
         const end = b.dataset.sec === "main" ? Math.min(state.mainSize, others+1) : b.dataset.sec === "ext" ? Math.min(state.extSize, others+1) : others+1;
         $("#f_pos").value = Math.max(1, end);
@@ -3081,20 +3376,52 @@ body.is-home aside{display:none}
       };
       const del = $("#delBtn");
       if (del) del.onclick = () => {
-        if (del.dataset.confirm){ if (openDemon===d.id) openDemon=null; save({...state, demons:state.demons.filter(x=>x.id!==d.id)}, {log:true}); close(); }
+        if (del.dataset.confirm){
+          if (openDemon===d.id) openDemon=null;
+          if (ctx === "plus") save({...state, plus:(state.plus||[]).filter(x=>x.id!==d.id)});
+          else if (ctx === "plat") save({...state, plat:(state.plat||[]).filter(x=>x.id!==d.id)});
+          else save({...state, demons:state.demons.filter(x=>x.id!==d.id)}, {log:true});
+          close(); }
         else { del.dataset.confirm = "1"; del.textContent = "¿Seguro? Pulsa otra vez"; }
       };
-      $("#df").addEventListener("submit", e => {
+      $("#df").addEventListener("submit", async e => {
         e.preventDefault();
-        const recs = [...document.querySelectorAll(".rec-edit")].map(r => ({
-          player: r.querySelector('[data-k="player"]').value.trim(),
-          progress: Math.max(0, Math.min(100, Number(r.querySelector('[data-k="progress"]').value)||0)),
-          video: r.querySelector('[data-k="video"]').value.trim()
-        })).filter(r => r.player);
+        const sbtn = $("#df button[type=submit]");
+        if (sbtn.disabled) return;
+        const recs = [...document.querySelectorAll("#recs .rec-edit")].map(readRecRow).filter(r => r.player);
         const nd = {...d, name:$("#f_name").value.trim(), publisher:$("#f_pub").value.trim(), creator:$("#f_cre").value.trim(),
           verifier:$("#f_ver").value.trim(), levelId:$("#f_lid").value.trim(), req:(()=>{ const r=Number($("#f_req").value); return (r>=1 && r<100) ? Math.round(r) : null; })(),
           video:$("#f_vid").value.trim(), thumb:$("#f_thumb").value.trim(), notes:$("#f_notes").value.trim(), records:recs, ...readArt("f"), tags: readTags("f"), copies: readCopies()};
         if (!nd.name){ $("#formStatus").textContent = "Escribe el nombre del nivel."; return; }
+        { // dispositivo y fecha del verificador; si cambió el video se vuelve a buscar la fecha
+          const vidChanged = nd.video !== (d.video || ""), vd = $("#f_vdate").value;
+          nd.verDevice = $("#f_vdev").value === "mobile" ? "mobile" : undefined;
+          nd.verDate = vd && !(vidChanged && vd === (d.verDate || "")) ? vd : undefined;
+          if (vidChanged) delete nd.vthumb;
+          sbtn.disabled = true; $("#formStatus").textContent = "Buscando las fechas de los videos…";
+          await enrichLevel(nd);
+          sbtn.disabled = false; $("#formStatus").textContent = "";
+          if (!document.getElementById("df")) return; // se cerró la ventana mientras buscaba
+        }
+        if (ctx === "plat"){
+          nd.req = null;
+          const arr = (state.plat||[]).filter(x=>x.id!==d.id);
+          const p = Math.max(1, Math.min(arr.length+1, Number($("#f_pos").value)||arr.length+1));
+          arr.splice(p-1, 0, nd);
+          save({...state, plat:arr}); close(); return;
+        }
+        if (ctx === "plus"){
+          nd.unrated = true;
+          const merged = plusLevels().filter(x=>x.id!==d.id);
+          const p = Math.max(1, Math.min(merged.length+1, Number($("#f_pos").value)||merged.length+1));
+          const prev = merged[p-2], plus = (state.plus||[]).filter(x=>x.id!==d.id);
+          let j;
+          if (!prev){ nd.after = ""; j = plus.findIndex(x => (x.after||"") === ""); }
+          else if (prev.unrated){ nd.after = prev.after || ""; j = plus.findIndex(x => x.id === prev.id) + 1; }
+          else { nd.after = prev.id; j = plus.findIndex(x => (x.after||"") === prev.id); }
+          plus.splice(j < 0 ? plus.length : j, 0, nd);
+          save({...state, plus}); close(); return;
+        }
         const arr = state.demons.filter(x=>x.id!==d.id);
         const p = Math.max(1, Math.min(arr.length+1, Number($("#f_pos").value)||arr.length+1));
         arr.splice(p-1, 0, nd);
@@ -3155,8 +3482,26 @@ body.is-home aside{display:none}
       <p class="hint" id="s_fprev" style="margin:8px 0 0">Vista previa: <span id="s_fpt" style="font-weight:700;font-size:1.1rem">Bloodbath #1</span> · <span id="s_fpb">publicado por Riot</span></p>
       <label class="f" style="margin-top:12px">Imagen de fondo <span class="hint">link directo a una imagen (.jpg, .png, .webp). Vacío = sin imagen.</span>
         ${imgField("s_bg", th.bg, "https://.../fondo.jpg o pulsa Subir")}</label>
-      <label class="f" style="margin-top:12px">Logo <span class="hint">sale al lado del título; mejor una imagen cuadrada o PNG sin fondo</span>
-        ${imgField("s_logo", th.logo, "Link de la imagen o pulsa Subir")}</label>
+      <div class="sub">Logo y barra de arriba</div>
+      <label class="f">Logo${imgField("s_logo", th.logo, "Link de la imagen o pulsa Subir")}</label>
+      <div class="grid2" style="margin-top:10px">
+        <label class="f">Cómo se ve el logo
+          <select id="s_lst"><option value="icon" ${th.logoStyle === "cover" ? "" : "selected"}>Pequeño, al lado del título</option><option value="cover" ${th.logoStyle === "cover" ? "selected" : ""}>Grande, cubriendo la izquierda de la barra</option></select></label>
+        <label class="f">Color de la barra <span class="hint">igual que “Barra de arriba” en Colores</span>
+          <span style="display:flex;gap:8px;align-items:center"><input type="color" id="s_hdr" value="${esc(tc.header || (getComputedStyle(document.documentElement).getPropertyValue("--header").trim().match(/^#[0-9a-f]{6}$/i)||["#161a22"])[0])}" style="width:56px;height:34px;padding:2px">
+          <label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="s_hdrd" ${tc.header ? "" : "checked"}> Por defecto</label></span></label>
+      </div>
+      <div id="s_lcov" ${th.logoStyle === "cover" ? "" : "hidden"}>
+        <div class="grid2" style="margin-top:10px">
+          <label class="f">Ancho de la imagen: <span class="rv" data-u="px">${th.logoW ?? 360}px</span><input type="range" id="s_lw" min="120" max="900" step="10" value="${th.logoW ?? 360}"></label>
+          <label class="f">Dónde empieza a difuminarse: <span class="rv" data-u="%">${th.logoFade ?? 55}%</span> <span class="hint">menos = se desvanece antes</span><input type="range" id="s_lf" min="0" max="100" step="5" value="${th.logoFade ?? 55}"></label>
+          <label class="f">Desenfoque: <span class="rv" data-u="px">${th.logoBlur ?? 0}px</span><input type="range" id="s_lb" min="0" max="20" step="1" value="${th.logoBlur ?? 0}"></label>
+          <label class="f">Opacidad: <span class="rv" data-u="%">${th.logoOp ?? 100}%</span><input type="range" id="s_lo" min="5" max="100" step="5" value="${th.logoOp ?? 100}"></label>
+          <label class="f">Parte de la imagen que se ve
+            <select id="s_lp">${[["left","Izquierda"],["center","Centro"],["right","Derecha"]].map(([v,l]) => `<option value="${v}" ${(th.logoPos||"center")===v?"selected":""}>${l}</option>`).join("")}</select></label>
+          <label class="hint" style="display:flex;gap:8px;align-items:center;font-weight:600;align-self:end"><input type="checkbox" id="s_lt" ${th.logoTitle === false ? "" : "checked"}> Mostrar el título encima del logo</label>
+        </div>
+      </div>
       <label class="hint" style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" id="s_scroll" ${th.scrollBg ? "checked" : ""}> Cambiar el fondo al bajar por la lista: al llegar al #${state.mainSize+1} sale la imagen de ese nivel y al llegar al #${state.extSize+1} la de ese otro</label>
       <div class="sub">Discord</div>
       <label class="hint" style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="s_dnot" ${state.discordNotify === false ? "" : "checked"}> Avisar en Discord cada récord que se acepta</label>
@@ -3169,6 +3514,9 @@ body.is-home aside{display:none}
       $("#s_al").addEventListener("input", e => $("#s_alv").textContent = e.target.value + "%");
       COLOR_KEYS.forEach(([k]) => $("#c_"+k).addEventListener("input", () => $("#cd_"+k).checked = false));
       $("#s_dim").addEventListener("input", e => $("#s_dimv").textContent = e.target.value + "%");
+      $("#s_lst").addEventListener("change", e => $("#s_lcov").hidden = e.target.value !== "cover");
+      $("#s_hdr").addEventListener("input", () => { $("#s_hdrd").checked = false; $("#cd_header").checked = false; $("#c_header").value = $("#s_hdr").value; });
+      $("#sf").addEventListener("input", e => { if (e.target.type === "range"){ const rv = e.target.closest("label").querySelector(".rv"); if (rv) rv.textContent = e.target.value + rv.dataset.u; } });
       $("#s_dtest").onclick = async () => {
         $("#s_dres").textContent = "Enviando…";
         try {
@@ -3183,8 +3531,11 @@ body.is-home aside{display:none}
         e.preventDefault();
         const colors = {};
         COLOR_KEYS.forEach(([k]) => { if (!$("#cd_"+k).checked) colors[k] = $("#c_"+k).value; });
+        if ($("#s_hdrd").checked && $("#cd_header").checked) delete colors.header; else if (!$("#s_hdrd").checked) colors.header = $("#s_hdr").value;
         const theme = { mode: $("#s_mode").value, colors, boxAlpha: Number($("#s_al").value),
           bg: $("#s_bg").value.trim(), bgDim: Number($("#s_dim").value), logo: $("#s_logo").value.trim(), scrollBg: $("#s_scroll").checked,
+          logoStyle: $("#s_lst").value, logoW: Number($("#s_lw").value), logoFade: Number($("#s_lf").value), logoBlur: Number($("#s_lb").value),
+          logoOp: Number($("#s_lo").value), logoPos: $("#s_lp").value, logoTitle: $("#s_lt").checked,
           fontTitle: $("#s_ft").value === "Chakra Petch" ? "" : $("#s_ft").value,
           fontBody: $("#s_fb").value === "Nunito Sans" ? "" : $("#s_fb").value };
         const m = Math.max(1, Number($("#s_main").value)||75);
@@ -3223,7 +3574,7 @@ body.is-home aside{display:none}
 
 
   // ---------- página de inicio ----------
-  const HOME_TARGETS = [["main","Lista"],["up","Futuros niveles"],["runs","Hardest runs"],["packs","Packs"],["live","En vivo"],["stats","Leaderboard"],["roul","Ruleta"],["send","Subir récord"],["discord","Discord del sitio"],["url","Otro link…"],["none","Nada"]];
+  const HOME_TARGETS = [["main","Lista"],["plus","Lista+"],["plat","Plataforma"],["fame","Salón de la fama"],["up","Futuros niveles"],["runs","Hardest runs"],["packs","Packs"],["live","En vivo"],["stats","Leaderboard"],["roul","Ruleta"],["send","Subir récord"],["discord","Discord del sitio"],["url","Otro link…"],["none","Nada"]];
   const homeOn = () => !state.home || state.home.enabled !== false;
   const DEFAULT_CARDS = [
     {id:"c1", eyebrow:"Ranking oficial", color:"#3b82f6", icon:"☰", title:"Lista principal", text:"Explora los demons de la lista, sus posiciones, verificadores y récords de los jugadores.", linkText:"Ver lista", target:"main"},
@@ -3377,7 +3728,7 @@ body.is-home aside{display:none}
   }
 
   // ---------- "Acerca de" distinto en cada pestaña ----------
-  const ABOUT_TABS = [["main","Lista (y páginas de cada nivel)"],["up","Futuros niveles"],["runs","Hardest runs"],["packs","Packs"],["live","En vivo"],["stats","Leaderboard (y perfiles)"],["roul","Ruleta"],["send","Subir récord"]];
+  const ABOUT_TABS = [["main","Lista (y páginas de cada nivel)"],["plus","Lista+"],["plat","Plataforma"],["fame","Salón de la fama"],["up","Futuros niveles"],["runs","Hardest runs"],["packs","Packs"],["live","En vivo"],["stats","Leaderboard (y perfiles)"],["roul","Ruleta"],["send","Subir récord"]];
   function openAboutEditor(){
     const a = state.aboutTabs || {};
     modal(`<h3>“Acerca de” por pestaña</h3>
@@ -3557,6 +3908,284 @@ body.is-home aside{display:none}
     });
   }
 
+
+  // ---------- colores propios de Lista+ y Plataforma ----------
+  function openTabThemeEditor(ctx){
+    const tt = (state.tabThemes||{})[ctx] || {}, tc = tt.colors || {}, base = themeColors(state.theme||{});
+    const cs = getComputedStyle(document.documentElement);
+    modal(`<h3>Colores de ${CTX_NAME[ctx]}</h3>
+      <div class="seg" role="group" aria-label="Qué pestaña">${["plus","plat"].map(c => `<button type="button" data-ttc="${c}" aria-pressed="${c===ctx}">${CTX_NAME[c]}</button>`).join("")}</div>
+      <p class="hint" style="margin-top:0">Estos colores se usan al entrar a ${CTX_NAME[ctx]} y a las páginas de sus niveles. Marca “Igual que el sitio” para dejar el color normal.</p>
+      <form id="ttf"><div class="colors">${COLOR_KEYS.map(([k,v,label]) => {
+        const val = tc[k], cur = val || base[k] || (cs.getPropertyValue(v === "--levelbox" ? "--surface" : v).trim().match(/^#[0-9a-f]{6}$/i) || ["#888888"])[0];
+        return `<div class="crow"><input type="color" id="tc_${k}" value="${esc(cur)}" aria-label="${esc(label)}"><span class="cl">${esc(label)}</span>
+          <label><input type="checkbox" id="tcd_${k}" ${val?"":"checked"}> Igual que el sitio</label></div>`;
+      }).join("")}</div>
+      <label class="f" style="margin-top:12px">Imagen de fondo <span class="hint">vacío = la misma del sitio</span>${imgField("tt_bg", tt.bg, "Link de la imagen o pulsa Subir")}</label>
+      <label class="f" style="margin-top:12px">Oscurecer fondo: <span id="tt_dimv">${tt.bgDim ?? (state.theme||{}).bgDim ?? 80}%</span>
+        <input id="tt_dim" type="range" min="0" max="95" step="5" value="${tt.bgDim ?? (state.theme||{}).bgDim ?? 80}"></label>
+      <label class="f" style="margin-top:12px">Transparencia de los cuadros: <span id="tt_alv">${tt.boxAlpha ?? (state.theme||{}).boxAlpha ?? 100}%</span>
+        <input id="tt_al" type="range" min="30" max="100" step="5" value="${tt.boxAlpha ?? (state.theme||{}).boxAlpha ?? 100}"></label>
+      <div class="foot"><span class="status" id="ttStatus"></span><button type="button" class="btn" id="cancel">Cancelar</button><button class="btn primary" type="submit">Guardar</button></div></form>`, close => {
+      $("#cancel").onclick = close;
+      bindUploads($("#ttStatus"));
+      document.querySelectorAll("[data-ttc]").forEach(b => b.onclick = () => { if (b.dataset.ttc !== ctx){ close(); openTabThemeEditor(b.dataset.ttc); } });
+      COLOR_KEYS.forEach(([k]) => $("#tc_"+k).addEventListener("input", () => $("#tcd_"+k).checked = false));
+      $("#tt_dim").addEventListener("input", e => $("#tt_dimv").textContent = e.target.value + "%");
+      $("#tt_al").addEventListener("input", e => $("#tt_alv").textContent = e.target.value + "%");
+      $("#ttf").addEventListener("submit", e => {
+        e.preventDefault();
+        const colors = {};
+        COLOR_KEYS.forEach(([k]) => { if (!$("#tcd_"+k).checked) colors[k] = $("#tc_"+k).value; });
+        const one = {colors, bg: $("#tt_bg").value.trim(), bgDim: Number($("#tt_dim").value), boxAlpha: Number($("#tt_al").value)};
+        save({...state, tabThemes: {...(state.tabThemes||{}), [ctx]: one}}); close();
+      });
+    });
+  }
+
+
+  // ---------- salón de la fama ----------
+  let fameCat = "";
+  const FAME_STYLE = [
+    // [clave, variable, nombre, tipo, mínimo, máximo, unidad, por defecto]
+    ["cardBg","--fbg","Fondo de los recuadros","color"],
+    ["cardBorder","--fborder","Borde de los recuadros","color"],
+    ["titleColor","--ftitle","Color de los títulos","color"],
+    ["textColor","--ftext","Color de las descripciones","color"],
+    ["dateColor","--fdate","Color de las fechas","color"],
+    ["yearColor","--fyear","Color de los años","color"],
+    ["lineColor","--fline","Línea de tiempo","color"],
+    ["width","--fw","Ancho de los recuadros","range",260,1100,"px",760],
+    ["pad","--fpad","Espacio interno","range",8,40,"px",18],
+    ["radius","--frad","Redondeo de las esquinas","range",0,32,"px",14],
+    ["titleSize","--fts","Tamaño de los títulos","range",14,44,"px",20],
+    ["textSize","--fxs","Tamaño del texto","range",11,24,"px",15],
+    ["imgH","--fimg","Alto de las imágenes","range",80,500,"px",260],
+    ["gap","--fgap","Separación entre recuadros","range",4,48,"px",16]
+  ];
+  function fameCfg(){
+    const f = state.fame || {};
+    return {title: f.title || "Salón de la fama", intro: f.intro || "", cats: Array.isArray(f.cats) ? f.cats : [], items: Array.isArray(f.items) ? f.items : [],
+      style: f.style || {}, layout: f.layout === "grid" ? "grid" : "tl", order: f.order === "asc" ? "asc" : "desc", byYear: f.byYear !== false};
+  }
+  // Acepta "2024-05-12", "2024-05" o "2024"
+  function fameDate(v){
+    const m = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(String(v||"").trim());
+    if (!m) return esc(v||"");
+    const mes = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+    if (m[3]) return `${+m[3]} de ${mes[+m[2]-1] || m[2]} de ${m[1]}`;
+    if (m[2]) return `${mes[+m[2]-1] || m[2]} de ${m[1]}`;
+    return m[1];
+  }
+  function fameStyleVars(st){
+    return FAME_STYLE.map(([k,v,,type,,,unit]) => {
+      const val = st[k];
+      if (type === "color") return /^#[0-9a-f]{6}$/i.test(val||"") ? `${v}:${val}` : "";
+      return val != null && val !== "" && !isNaN(+val) ? `${v}:${+val}${unit}` : "";
+    }).filter(Boolean).join(";");
+  }
+  function fameHTML(){
+    const f = fameCfg(), catOf = id => f.cats.find(c => c.id === id);
+    if (fameCat && !catOf(fameCat)) fameCat = "";
+    const items = f.items.filter(x => !fameCat || x.cat === fameCat)
+      .sort((a,b) => (f.order === "asc" ? 1 : -1) * String(a.date||"").localeCompare(String(b.date||"")));
+    let html = `<div class="section-head"><h2>${esc(f.title)}</h2><span class="count">${f.items.length} ${f.items.length === 1 ? "momento" : "momentos"}</span>
+      ${editing ? `<span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap"><button class="btn primary" id="fameAdd">+ Agregar momento</button><button class="btn" id="fameCats">Categorías</button><button class="btn" id="fameStyle">Estilo</button></span>` : ""}</div>`;
+    if (f.intro) html += `<p style="margin:-4px 0 14px;color:var(--muted);white-space:pre-line">${esc(f.intro)}</p>`;
+    if (f.cats.length) html += `<div class="fame-head" role="group" aria-label="Categorías"><button type="button" class="fchip" data-fcat="" aria-pressed="${!fameCat}">Todos</button>${f.cats.map(c => `<button type="button" class="fchip" data-fcat="${esc(c.id)}" style="--fc:${esc(c.color||"#888888")}" aria-pressed="${fameCat === c.id}">${esc(c.name)}</button>`).join("")}</div>`;
+    if (!items.length) return html + `<div class="empty"><strong>${f.items.length ? "Nada en esta categoría" : "Todavía no hay momentos"}</strong>${editing ? "Pulsa “+ Agregar momento” para escribir el primero." : "Aquí van a salir los momentos más icónicos del país en Geometry Dash."}</div>`;
+    html += `<div class="fame ${f.layout}" style="${fameStyleVars(f.style)}">`;
+    let lastYear = null;
+    for (const x of items){
+      const y = String(x.date||"").slice(0,4);
+      if (f.byYear && y && y !== lastYear){ html += `<div class="fyear">${esc(y)}</div>`; lastYear = y; }
+      const c = catOf(x.cat), col = c && /^#[0-9a-f]{6}$/i.test(c.color||"") ? c.color : "";
+      const link = /^https?:\/\//i.test(x.link||"") ? x.link : "";
+      html += `<article class="fitem"${col ? ` style="--fc:${col}"` : ""}><div class="fcard">
+        ${x.img ? `<img class="fimg" src="${esc(x.img)}" alt="" loading="lazy">` : ""}
+        <div class="fmeta">${x.date ? `<span class="fdate">${fameDate(x.date)}</span>` : ""}${c ? `<span class="fcat">${esc(c.name)}</span>` : ""}</div>
+        <h3>${esc(x.title)}</h3>${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
+        ${link ? `<a class="flink" href="${esc(link)}" target="_blank" rel="noopener">Ver más ↗</a>` : ""}
+        ${editing ? `<div class="fedit"><button class="ibtn" data-fedit="${esc(x.id)}">Editar</button></div>` : ""}
+      </div></article>`;
+    }
+    return html + `</div>`;
+  }
+  function bindFame(){
+    document.querySelectorAll("[data-fcat]").forEach(b => b.onclick = () => { fameCat = b.dataset.fcat; render(); });
+    $("#fameAdd")?.addEventListener("click", () => openFameItemForm(null));
+    $("#fameCats")?.addEventListener("click", openFameCatsEditor);
+    $("#fameStyle")?.addEventListener("click", openFameStyleEditor);
+    document.querySelectorAll("[data-fedit]").forEach(b => b.onclick = () => openFameItemForm(fameCfg().items.find(x => x.id === b.dataset.fedit)));
+  }
+  const saveFame = patch => save({...state, fame: {...(state.fame||{}), ...patch}});
+  function openFameItemForm(x){
+    const f = fameCfg(), isNew = !x;
+    x = x || {id: uid(), date: today(), title: "", desc: "", cat: fameCat || "", img: "", link: ""};
+    modal(`<h3>${isNew ? "Agregar momento" : "Editar momento"}</h3><form id="fmf">
+      <div class="grid2">
+        <label class="f">Título<input id="fm_t" required maxlength="120" value="${esc(x.title)}"></label>
+        <label class="f">Fecha <span class="hint">2024-05-12, o solo 2024-05 o 2024</span><input id="fm_d" required pattern="\\d{4}(-\\d{2}){0,2}" value="${esc(x.date)}" placeholder="2024-05-12"></label>
+        <label class="f">Categoría<select id="fm_c"><option value="">Sin categoría</option>${f.cats.map(c => `<option value="${esc(c.id)}" ${c.id === x.cat ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>
+        <label class="f">Link <span class="hint">opcional (video, tweet…)</span><input id="fm_l" value="${esc(x.link)}" placeholder="https://..."></label>
+      </div>
+      <label class="f" style="margin-top:12px">Descripción<textarea id="fm_x" rows="5" maxlength="2000">${esc(x.desc)}</textarea></label>
+      <label class="f" style="margin-top:12px">Imagen <span class="hint">opcional</span>${imgField("fm_i", x.img, "Link de la imagen o pulsa Subir")}</label>
+      ${f.cats.length ? "" : `<p class="hint">Todavía no hay categorías. Créalas con el botón “Categorías”.</p>`}
+      <div class="foot"><span class="status" id="fmStatus"></span>${isNew ? "" : `<button type="button" class="btn danger" id="fm_del">Eliminar</button>`}<button type="button" class="btn" id="cancel">Cancelar</button><button class="btn primary" type="submit">${isNew ? "Agregar" : "Guardar"}</button></div></form>`, close => {
+      $("#cancel").onclick = close;
+      bindUploads($("#fmStatus"));
+      const del = $("#fm_del");
+      if (del) del.onclick = () => {
+        if (!del.dataset.confirm){ del.dataset.confirm = "1"; del.textContent = "¿Seguro? Pulsa otra vez"; return; }
+        saveFame({items: f.items.filter(y => y.id !== x.id)}); close();
+      };
+      $("#fmf").addEventListener("submit", e => {
+        e.preventDefault();
+        const nx = {...x, title: $("#fm_t").value.trim(), date: $("#fm_d").value.trim(), cat: $("#fm_c").value, link: $("#fm_l").value.trim(), desc: $("#fm_x").value.trim(), img: $("#fm_i").value.trim()};
+        if (!nx.title){ $("#fmStatus").textContent = "Escribe un título."; return; }
+        saveFame({items: isNew ? [...f.items, nx] : f.items.map(y => y.id === x.id ? nx : y)}); close();
+      });
+    });
+  }
+  function openFameCatsEditor(){
+    const f = fameCfg();
+    const row = c => `<div class="ct-edit" data-id="${esc(c.id)}"><input type="text" value="${esc(c.name)}" placeholder="Nombre (ej. Primeras victorias)" maxlength="40"><input type="color" value="${esc(c.color || "#3b82f6")}"><button type="button" class="ibtn" data-del>✕</button></div>`;
+    modal(`<h3>Categorías del salón de la fama</h3>
+      <p class="hint" style="margin-top:0">Cada momento puede tener una categoría. Su color sale en la etiqueta, el borde y el punto de la línea de tiempo.</p>
+      <form id="fcf"><div id="fcRows">${f.cats.map(row).join("")}</div>
+      <button type="button" class="btn" id="fcAdd">+ Categoría</button>
+      <div class="foot"><button type="button" class="btn" id="cancel">Cancelar</button><button class="btn primary" type="submit">Guardar</button></div></form>`, close => {
+      $("#cancel").onclick = close;
+      const bind = () => document.querySelectorAll("#fcRows [data-del]").forEach(b => b.onclick = () => b.closest(".ct-edit").remove());
+      $("#fcAdd").onclick = () => { $("#fcRows").insertAdjacentHTML("beforeend", row({id: uid(), name: "", color: "#3b82f6"})); bind(); $("#fcRows .ct-edit:last-child input").focus(); };
+      bind();
+      $("#fcf").addEventListener("submit", e => {
+        e.preventDefault();
+        const cats = [...document.querySelectorAll("#fcRows .ct-edit")].map(r => ({id: r.dataset.id, name: r.querySelector("input[type=text]").value.trim(), color: r.querySelector("input[type=color]").value})).filter(c => c.name);
+        saveFame({cats}); close();
+      });
+    });
+  }
+  function openFameStyleEditor(){
+    const f = fameCfg(), st = f.style, cs = getComputedStyle(document.documentElement);
+    const defColor = v => ({"--fbg":"--surface","--fborder":"--line","--ftitle":"--title","--ftext":"--fg","--fdate":"--muted","--fline":"--line","--fyear":"--title"})[v];
+    modal(`<h3>Estilo del salón de la fama</h3><form id="fsf">
+      <label class="f">Título de la sección<input id="fs_t" value="${esc(f.title)}"></label>
+      <label class="f" style="margin-top:10px">Texto de introducción <span class="hint">opcional</span><textarea id="fs_i" rows="2">${esc(f.intro)}</textarea></label>
+      <div class="grid2" style="margin-top:10px">
+        <label class="f">Diseño<select id="fs_l"><option value="tl" ${f.layout === "tl" ? "selected" : ""}>Línea de tiempo</option><option value="grid" ${f.layout === "grid" ? "selected" : ""}>Cuadrícula</option></select></label>
+        <label class="f">Orden<select id="fs_o"><option value="desc" ${f.order === "desc" ? "selected" : ""}>Más recientes primero</option><option value="asc" ${f.order === "asc" ? "selected" : ""}>Más antiguos primero</option></select></label>
+      </div>
+      <label class="hint" style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:600"><input type="checkbox" id="fs_y" ${f.byYear ? "checked" : ""}> Separar por años</label>
+      <div class="sub">Colores</div>
+      <div class="colors">${FAME_STYLE.filter(x => x[3] === "color").map(([k,v,label]) => {
+        const val = st[k], cur = /^#[0-9a-f]{6}$/i.test(val||"") ? val : (cs.getPropertyValue(defColor(v)).trim().match(/^#[0-9a-f]{6}$/i) || ["#888888"])[0];
+        return `<div class="crow"><input type="color" id="fsc_${k}" value="${esc(cur)}" aria-label="${esc(label)}"><span class="cl">${esc(label)}</span><label><input type="checkbox" id="fsd_${k}" ${val ? "" : "checked"}> Por defecto</label></div>`;
+      }).join("")}</div>
+      <div class="sub">Tamaños</div>
+      <div class="grid2">${FAME_STYLE.filter(x => x[3] === "range").map(([k,,label,,min,max,unit,def]) => {
+        const val = st[k] ?? def;
+        return `<label class="f">${esc(label)}: <span class="rv" data-u="${unit}">${val}${unit}</span><input type="range" id="fsr_${k}" min="${min}" max="${max}" step="1" value="${val}"></label>`;
+      }).join("")}</div>
+      <div class="foot"><button type="button" class="btn" id="fs_reset">Volver al estilo original</button><button type="button" class="btn" id="cancel">Cancelar</button><button class="btn primary" type="submit">Guardar</button></div></form>`, close => {
+      $("#cancel").onclick = close;
+      FAME_STYLE.filter(x => x[3] === "color").forEach(([k]) => $("#fsc_"+k).addEventListener("input", () => $("#fsd_"+k).checked = false));
+      $("#fsf").addEventListener("input", e => { if (e.target.type === "range"){ const rv = e.target.closest("label").querySelector(".rv"); if (rv) rv.textContent = e.target.value + rv.dataset.u; } });
+      $("#fs_reset").onclick = () => { saveFame({style: {}}); close(); };
+      $("#fsf").addEventListener("submit", e => {
+        e.preventDefault();
+        const style = {};
+        FAME_STYLE.forEach(([k,,,type,,,,def]) => {
+          if (type === "color"){ if (!$("#fsd_"+k).checked) style[k] = $("#fsc_"+k).value; }
+          else { const v = Number($("#fsr_"+k).value); if (v !== def) style[k] = v; }
+        });
+        saveFame({title: $("#fs_t").value.trim(), intro: $("#fs_i").value.trim(), layout: $("#fs_l").value, order: $("#fs_o").value, byYear: $("#fs_y").checked, style});
+        close();
+      });
+    });
+  }
+
+
+  // ---------- completar fechas y miniaturas de los récords que ya existían ----------
+  function openFillDates(){
+    const lvls = [...state.demons, ...(state.plus||[]), ...(state.plat||[])];
+    const isMissing = (url, date, vt) => /^https?:\/\//i.test(url||"") && (!date || (!ytId(url) && !vt));
+    let count = 0;
+    lvls.forEach(d => { if (isMissing(d.video, d.verDate, d.vthumb)) count++; (d.records||[]).forEach(r => { if (isMissing(r.video, r.date, r.vthumb)) count++; }); });
+    modal(`<h3>Fechas de los videos</h3>
+      <p class="hint" style="margin-top:0">Busca la fecha de subida de cada video (YouTube o Medal) que todavía no tiene fecha, y la miniatura de los videos de Medal. Las fechas que ya pusiste a mano no se cambian.</p>
+      <p><b>${count}</b> ${count === 1 ? "video sin fecha" : "videos sin fecha"} en la Lista, Lista+ y Plataforma.</p>
+      <p class="status" id="fdStatus"></p>
+      <div class="foot"><button type="button" class="btn" id="cancel">Cerrar</button><button type="button" class="btn primary" id="fdGo" ${count ? "" : "disabled"}>Buscar fechas</button></div>`, close => {
+      $("#cancel").onclick = close;
+      $("#fdGo").onclick = async () => {
+        $("#fdGo").disabled = true;
+        const copy = JSON.parse(JSON.stringify({demons: state.demons, plus: state.plus||[], plat: state.plat||[]}));
+        const all = [...copy.demons, ...copy.plus, ...copy.plat];
+        let done = 0, found = 0;
+        const jobs = [];
+        const add = (obj, url, key) => jobs.push(async () => {
+          const i = await videoInfo(url); done++;
+          if (i && !obj[key] && /^\d{4}-\d{2}-\d{2}$/.test(i.date||"")){ obj[key] = i.date; found++; }
+          if (i && i.thumb && !ytId(url)) obj.vthumb = i.thumb;
+          const st = $("#fdStatus"); if (st) st.textContent = `Revisando ${done} de ${jobs.length}… (${found} fechas encontradas)`;
+        });
+        all.forEach(d => { if (isMissing(d.video, d.verDate, d.vthumb)) add(d, d.video, "verDate"); (d.records||[]).forEach(r => { if (isMissing(r.video, r.date, r.vthumb)) add(r, r.video, "date"); }); });
+        await runLimited(jobs, 4);
+        // Se aplican sobre la lista actual, por si alguien la cambió mientras tanto
+        const patch = arr => arr.map(d => {
+          const c = all.find(x => x.id === d.id); if (!c) return d;
+          const recs = (d.records||[]).map(r => { const cr = (c.records||[]).find(x => x.player === r.player && x.video === r.video); return cr ? {...r, date: r.date || cr.date, vthumb: cr.vthumb || r.vthumb} : r; });
+          return {...d, verDate: d.verDate || c.verDate, vthumb: c.vthumb || d.vthumb, records: recs};
+        });
+        await save({...state, demons: patch(state.demons), plus: patch(state.plus||[]), plat: patch(state.plat||[])});
+        const st = $("#fdStatus"); if (st) st.textContent = `Listo: ${found} de ${jobs.length} fechas encontradas.${found < jobs.length ? " Los que faltan pueden ser videos privados o borrados; esas fechas las puedes poner a mano." : ""}`;
+      };
+    });
+  }
+
+
+  function openClDiscord(){
+    const c = clCfg();
+    const demo = state.demons.length >= 3 ? state.demons : [{name:"Bloodbath",creator:"Riot",verifier:"Riot"},{name:"Tartarus",creator:"Dolphy"},{name:"Acheron",creator:"ryamu"}];
+    const sample = type => clLine({type, d: demo[1] || demo[0], pos: type === "top1" ? 1 : 2, before: type === "down" ? 1 : 5, above: (demo[0]||{}).name, below: (demo[2]||{}).name,
+      sec: type === "secDown" ? "ext" : type === "secUp" ? "main" : "main", secBefore: "main"}, c.tpl);
+    modal(`<h3>Changelog en Discord</h3>
+      <form id="cdf">
+      <label class="hint" style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="cd_on" ${c.on ? "checked" : ""}> Avisar en Discord cuando cambian los puestos de la Lista</label>
+      <p class="hint">Usa el webhook <b>DISCORD_CHANGELOG_WEBHOOK</b> si lo pones en Cloudflare (para mandarlo a otro canal); si no, el mismo <b>DISCORD_WEBHOOK</b> de los récords.</p>
+      <p class="hint" style="margin-bottom:4px">Puedes usar: <code>{nivel}</code> <code>{puesto}</code> <code>{antes}</code> (puesto anterior) <code>{encima}</code> (el nivel de arriba) <code>{debajo}</code> (el de abajo) <code>{seccion}</code> <code>{seccion_antes}</code> <code>{creador}</code> <code>{verificador}</code>. Con <code>**texto**</code> sale en negrita. Si dejas una frase vacía, ese aviso no se manda.</p>
+      ${CL_TYPES.map(([k, label, help]) => `<label class="f" style="margin-top:10px">${label} <span class="hint">${help}</span>
+        <textarea data-cl="${k}" rows="2">${esc(c.tpl[k])}</textarea><span class="hint" data-clprev="${k}">Ejemplo: ${esc(sample(k))}</span></label>`).join("")}
+      <div class="foot"><span class="status" id="cdStatus"></span><button type="button" class="btn" id="cd_reset">Frases originales</button><button type="button" class="btn" id="cd_test">Enviar prueba</button><button type="button" class="btn" id="cancel">Cancelar</button><button class="btn primary" type="submit">Guardar</button></div></form>`, close => {
+      $("#cancel").onclick = close;
+      const read = () => Object.fromEntries([...document.querySelectorAll("[data-cl]")].map(t => [t.dataset.cl, t.value.trim()]));
+      $("#cdf").addEventListener("input", e => {
+        const k = e.target.dataset.cl; if (!k) return;
+        const saved = c.tpl; c.tpl = {...c.tpl, ...read()};
+        $(`[data-clprev="${k}"]`).textContent = "Ejemplo: " + sample(k);
+        c.tpl = saved;
+      });
+      $("#cd_reset").onclick = () => document.querySelectorAll("[data-cl]").forEach(t => { t.value = CL_DEFAULT[t.dataset.cl]; t.dispatchEvent(new Event("input", {bubbles:true})); });
+      $("#cd_test").onclick = async () => {
+        $("#cdStatus").textContent = "Enviando…";
+        const tpl = read(), lines = CL_TYPES.map(([k]) => tpl[k] ? clLine({type:k, d: demo[1] || demo[0], pos: k === "top1" ? 1 : 2, before: k === "down" ? 1 : 5, above: (demo[0]||{}).name, below: (demo[2]||{}).name, sec: k === "secDown" ? "ext" : "main", secBefore: "main"}, tpl) : "").filter(Boolean);
+        try {
+          const r = await fetch("/api/discord", {method:"POST", headers:{"content-type":"application/json","x-admin-password":password}, body: JSON.stringify({channel:"changelog", text: "🧪 Prueba del changelog:\n" + lines.join("\n")})});
+          const d = await r.json().catch(() => ({}));
+          $("#cdStatus").textContent = r.ok ? "Listo, revisa el canal." : (d.error || "No se pudo enviar.");
+        } catch { $("#cdStatus").textContent = "No se pudo conectar."; }
+      };
+      $("#cdf").addEventListener("submit", e => {
+        e.preventDefault();
+        const tpl = read(), diff = {};
+        Object.entries(tpl).forEach(([k, v]) => { if (v !== CL_DEFAULT[k]) diff[k] = v; });
+        save({...state, clDiscord: {on: $("#cd_on").checked, tpl: diff}}); close();
+      });
+    });
+  }
+
   // ---------- eventos ----------
   $("#tabs").addEventListener("click", e => {
     const t = e.target.closest(".tab"); if (!t) return;
@@ -3565,6 +4194,8 @@ body.is-home aside{display:none}
   $("#loginBtn").onclick = openLogin;
   $("#logoutBtn").onclick = logout;
   $("#addDemon").onclick = () => openDemonForm(null);
+  $("#addPlus").onclick = () => { tab = "plus"; openDemon = openPlayer = openUp = openRun = null; render(); openDemonForm(null, {ctx:"plus"}); };
+  $("#addPlat").onclick = () => { tab = "plat"; openDemon = openPlayer = openUp = openRun = null; render(); openDemonForm(null, {ctx:"plat"}); };
   $("#editSite").onclick = openSiteForm;
   $("#openJson").onclick = openJson;
   $("#addRun").onclick = () => { tab = "runs"; openDemon = openPlayer = openUp = openRun = null; render(); openRunForm(null); };
@@ -3577,10 +4208,17 @@ body.is-home aside{display:none}
   $("#editCopyTypes").onclick = openCopyTypesEditor;
   $("#editHome").onclick = openHomeEditor;
   $("#editAbout").onclick = openAboutEditor;
+  $("#fillDates").onclick = openFillDates;
+  $("#clDiscordBtn").onclick = openClDiscord;
+  $("#editTabThemes").onclick = () => openTabThemeEditor(tab === "plat" ? "plat" : "plus");
   const goHome = () => { tab = homeOn() ? "home" : "main"; openDemon = openPlayer = openUp = openRun = null; query = ""; tagFilter.clear(); render(); window.scrollTo({top:0, behavior:"smooth"}); };
   $("#brand").addEventListener("click", goHome);
   $("#brand").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); goHome(); } });
   $("#openBlocked").onclick = openBlockedNames;
+  $("#topLinks").addEventListener("click", e => {
+    if (!e.target.closest("#goSend")) return;
+    tab = "send"; openDemon = openPlayer = openUp = openRun = null; render(); window.scrollTo({top:0});
+  });
   $("#acct").addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.id === "acctLogin") openAccountLogin();
@@ -3590,7 +4228,7 @@ body.is-home aside{display:none}
 
   // ---------- botón "atrás" del navegador ----------
   // Cada vista tiene su dirección (#/leaderboard, #/nivel/…), así el navegador puede volver atrás.
-  const TAB_SLUG = {home:"inicio", main:"lista", up:"futuros", runs:"hardest-runs", packs:"packs", live:"en-vivo", stats:"leaderboard", roul:"ruleta", send:"subir-record", pend:"pendientes"};
+  const TAB_SLUG = {home:"inicio", main:"lista", plus:"lista-plus", plat:"plataforma", fame:"salon-de-la-fama", up:"futuros", runs:"hardest-runs", packs:"packs", live:"en-vivo", stats:"leaderboard", roul:"ruleta", send:"subir-record", pend:"pendientes"};
   const SLUG_TAB = {...Object.fromEntries(Object.entries(TAB_SLUG).map(([k,v]) => [v,k])), principal:"main", extendida:"main", legacy:"main"};
   let restoring = false;
   function viewHash(){
@@ -3619,7 +4257,7 @@ body.is-home aside{display:none}
     else if (kind === "run" && id) { openRun = id; tab = "runs"; }
     else if (SLUG_TAB[kind]) tab = SLUG_TAB[kind];
     else tab = homeOn() ? "home" : "main";
-    if (openDemon) tab = "main";
+    if (openDemon){ const f = findLevel(openDemon); tab = f && f.ctx !== "main" ? f.ctx : "main"; }
     query = "";
   }
   window.addEventListener("popstate", () => {
