@@ -455,6 +455,14 @@ body.is-home aside{display:none}
 .fame.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--fw)),1fr));gap:var(--fgap);align-items:start}
 .fame.grid .fitem{margin:0}.fame.grid .fcard{max-width:none}
 .fame.grid .fyear{grid-column:1/-1;margin:6px 0 0}
+/* Tags más completados en el perfil */
+.ptags{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:6px 22px}
+.ptag{display:grid;grid-template-columns:minmax(84px,auto) minmax(0,1fr) 2.2em;gap:10px;align-items:center;font-size:.88rem}
+.ptag .tn{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptag .tb{height:9px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.ptag .tb i{display:block;height:100%;border-radius:999px;background:var(--tagbar,var(--accent))}
+.ptag .tc{color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;font-size:.8rem}
+.ptags-more{margin-top:8px}
 .inline-form input{width:110px;background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:8px 10px}
 </style>
 </head>
@@ -794,7 +802,8 @@ body.is-home aside{display:none}
     ["headertext","--headertext","Letras de la barra de arriba"],
     ["pname","--pname","Nombres de jugadores (por defecto)"],
     ["levelbox","--levelbox","Cuadros de cada nivel (copias, enjoyment, récords)"],
-    ["unrated","--unrated","Niveles unrated (Lista+)"]
+    ["unrated","--unrated","Niveles unrated (Lista+)"],
+    ["tagbar","--tagbar","Barras de tags en los perfiles"]
   ];
   function themeColors(t){
     const c = {...(t.colors||{})};
@@ -1243,6 +1252,7 @@ body.is-home aside{display:none}
         </div>
       </div>${info.banner ? `<div class="pbanner" style="--img:url('${cssUrl(info.banner)}')" aria-hidden="true"></div>` : ""}</div>
       <div style="display:flex;flex-direction:column;gap:14px;margin-top:16px">
+        ${profileTagsHTML([...done, ...unrDone])}
         ${sectionBlock("Completados", done, false)}
         ${sectionBlock("En progreso", prog, true, upProg)}
         <div class="panel"><h3>Hardest runs · ${p.runs.length}</h3>${chips(p.runs.slice().sort((a,b)=>a.pos-b.pos), false)}</div>
@@ -1256,6 +1266,7 @@ body.is-home aside{display:none}
     $("#pback")?.addEventListener("click", () => { openPlayer = null; tab = "stats"; render(); });
     $("#editPlayer")?.addEventListener("click", () => { const p = buildPlayers().find(x => x.name.toLowerCase() === openPlayer); openPlayerForm(p ? p.name : openPlayer); });
     $("#editMine")?.addEventListener("click", openMyProfileForm);
+    $("#tagsMore")?.addEventListener("click", () => { tagsAll = !tagsAll; render(); });
     document.querySelectorAll("[data-demon]").forEach(b => b.addEventListener("click", () => {
       openDemon = b.dataset.demon; openPlayer = null; render(); window.scrollTo({top:0});
     }));
@@ -1425,10 +1436,10 @@ body.is-home aside{display:none}
           <button class="ibtn" data-uact="promote" data-id="${d.id}" title="Pasar a la lista">→ Lista</button>
           <button class="ibtn" data-uact="torun" data-id="${d.id}" title="Pasar a Hardest runs">→ Runs</button></div>`
         : upRuns(d) ? `<div class="pts pct">${upRuns(d)}<small>runs</small></div>` : `<div class="pts pct">${pct}%<small>progreso</small></div>`;
-      html += `<div class="row${d.art ? " has-art" : ""}"${rowArt(d)} role="button" tabindex="0" data-uopen="${d.id}">
+      html += `<div class="row${d.art ? " has-art" : ""}${d.unrated ? " unrated" : ""}"${rowArt(d)} role="button" tabindex="0" data-uopen="${d.id}">
         <div class="thumbcol">${thumbHTML(d,pos)}${tagsHTML(d, true)}</div>
         <div class="row-main">
-          <div class="row-title"><span class="name">${esc(d.name)}</span></div>
+          <div class="row-title"><span class="name">${esc(d.name)}</span>${d.unrated ? `<span class="chip unr rtag">Unrated</span>` : ""}</div>
           <div class="meta">${d.player ? "progreso de "+esc(d.player)+" · " : ""}publicado por ${esc(d.publisher || d.creator || "—")}</div>
           ${upRuns(d) ? `<div class="meta" style="margin-top:4px">completado en ${upRuns(d)} runs</div>` : `<div style="margin-top:6px"><span class="bar" style="margin-left:0;width:140px;max-width:100%"><i style="width:${pct}%"></i></span></div>`}
         </div>
@@ -1467,7 +1478,7 @@ body.is-home aside{display:none}
     <div class="detail-hero">
       <div class="thumbcol">${ts ? `<div class="thumb"><img src="${esc(ts)}" alt="Miniatura de ${esc(d.name)}"></div>` : `<div class="thumb"><span class="ph">?</span></div>`}${tagsHTML(d, false)}</div>
       <div style="min-width:0">
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><span class="chip ext">Futuro nivel</span></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><span class="chip ext">Futuro nivel</span>${d.unrated ? `<span class="chip unr">Unrated</span>` : ""}</div>
         <h2>${esc(d.name)}</h2>
         <div class="facts">
           <div class="fact"><span>Publicador</span><b>${esc(d.publisher||"—")}</b></div>
@@ -1502,6 +1513,7 @@ body.is-home aside{display:none}
       <div class="grid2">
         <label class="f">Nombre del nivel<input id="u_name" required value="${esc(d.name)}"></label>
         <label class="f">Orden (1–${max})<input id="u_pos" type="number" min="1" max="${max}" value="${curPos}"></label>
+        <label class="hint" style="display:flex;gap:8px;align-items:center;font-weight:600;grid-column:1/-1"><input type="checkbox" id="u_unr" ${d.unrated ? "checked" : ""}> Nivel unrated (sale con el color de los unrated)</label>
         <label class="f">Publicador<input id="u_pub" value="${esc(d.publisher)}"></label>
         <label class="f">Creador(es)<input id="u_cre" value="${esc(d.creator)}"></label>
         <label class="f">Jugador que lo está jugando<input id="u_pl" value="${esc(d.player)}"></label>
@@ -1533,7 +1545,7 @@ body.is-home aside{display:none}
       };
       $("#uf").addEventListener("submit", e => {
         e.preventDefault();
-        const nd = {...d, name:$("#u_name").value.trim(), publisher:$("#u_pub").value.trim(), creator:$("#u_cre").value.trim(),
+        const nd = {...d, unrated: $("#u_unr").checked || undefined, name:$("#u_name").value.trim(), publisher:$("#u_pub").value.trim(), creator:$("#u_cre").value.trim(),
           player:$("#u_pl").value.trim(), progress:clampPct($("#u_pr").value), levelId:$("#u_lid").value.trim(),
           pmode: $("#u_mode").value === "runs" ? "runs" : "", runs: $("#u_mode").value === "runs" ? Math.max(1, Math.min(99, Math.round(Number($("#u_runs").value) || 2))) : 0,
           video:$("#u_vid").value.trim(), thumb:$("#u_thumb").value.trim(), notes:$("#u_notes").value.trim(), ...readArt("u"), tags: readTags("u")};
@@ -1573,10 +1585,10 @@ body.is-home aside{display:none}
           <button class="ibtn" data-ract="todemon" data-id="${d.id}" title="Copiar a la lista">→ Lista</button>
           <button class="ibtn" data-ract="toup" data-id="${d.id}" title="Pasar a Futuros niveles">→ Futuros</button></div>`
         : `<div class="pts pct">${b ? `${clampPct(b.from)}–${clampPct(b.to)}%` : "—"}<small>mejor run</small></div>`;
-      html += `<div class="row${d.art ? " has-art" : ""}"${rowArt(d)} role="button" tabindex="0" data-ropen="${d.id}">
+      html += `<div class="row${d.art ? " has-art" : ""}${d.unrated ? " unrated" : ""}"${rowArt(d)} role="button" tabindex="0" data-ropen="${d.id}">
         <div class="thumbcol">${thumbHTML(d,pos)}${tagsHTML(d, true)}</div>
         <div class="row-main">
-          <div class="row-title"><span class="pos${pc}">#${pos}</span><span class="name">${esc(d.name)}</span></div>
+          <div class="row-title"><span class="pos${pc}">#${pos}</span><span class="name">${esc(d.name)}</span>${d.unrated ? `<span class="chip unr rtag">Unrated</span>` : ""}</div>
           <div class="meta">${b ? "mejor run de " + esc(b.player) + " · " : ""}${(d.records||[]).length} ${(d.records||[]).length===1?"run":"runs"}${d.publisher||d.creator ? " · publicado por " + esc(d.publisher||d.creator) : ""}</div>
           ${b ? `<div style="margin-top:6px">${runBar(b).replace('class="bar seg"','class="bar seg" style="margin-left:0;width:140px;max-width:100%"')}</div>` : ""}
         </div>
@@ -1616,7 +1628,7 @@ body.is-home aside{display:none}
     <div class="detail-hero">
       <div class="thumbcol">${ts ? `<div class="thumb"><img src="${esc(ts)}" alt="Miniatura de ${esc(d.name)}"></div>` : `<div class="thumb"><span class="ph">#${pos}</span></div>`}${tagsHTML(d, false)}</div>
       <div style="min-width:0">
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><span class="pos${pos<=3?" p"+pos:""}">#${pos}</span><span class="chip ext">Hardest runs</span></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><span class="pos${pos<=3?" p"+pos:""}">#${pos}</span><span class="chip ext">Hardest runs</span>${d.unrated ? `<span class="chip unr">Unrated</span>` : ""}</div>
         <h2>${esc(d.name)}</h2>
         <div class="facts">
           <div class="fact"><span>Publicador</span><b>${esc(d.publisher||"—")}</b></div>
@@ -1666,6 +1678,7 @@ body.is-home aside{display:none}
       <div class="grid2">
         <label class="f">Nombre del nivel<input id="r_name" required value="${esc(d.name)}"></label>
         <label class="f">Posición (1–${max})<input id="r_pos" type="number" min="1" max="${max}" value="${curPos}"></label>
+        <label class="hint" style="display:flex;gap:8px;align-items:center;font-weight:600;grid-column:1/-1"><input type="checkbox" id="r_unr" ${d.unrated ? "checked" : ""}> Nivel unrated (sale con el color de los unrated)</label>
         <label class="f">Publicador<input id="r_pub" value="${esc(d.publisher)}"></label>
         <label class="f">Creador(es)<input id="r_cre" value="${esc(d.creator)}"></label>
         <label class="f">ID del nivel<input id="r_lid" value="${esc(d.levelId)}"></label>
@@ -1721,7 +1734,7 @@ body.is-home aside{display:none}
         })).filter(x => x.player));
         const bad = recs.find(x => x.from >= x.to);
         if (bad){ $("#rStatus").textContent = `El run de ${bad.player} debe empezar antes de donde termina.`; return; }
-        const nd = {...d, name:$("#r_name").value.trim(), publisher:$("#r_pub").value.trim(), creator:$("#r_cre").value.trim(),
+        const nd = {...d, unrated: $("#r_unr").checked || undefined, name:$("#r_name").value.trim(), publisher:$("#r_pub").value.trim(), creator:$("#r_cre").value.trim(),
           levelId:$("#r_lid").value.trim(), video:$("#r_vid").value.trim(), thumb:$("#r_thumb").value.trim(), notes:$("#r_notes").value.trim(), records:recs, ...readArt("r"), tags: readTags("r")};
         if (!nd.name){ $("#rStatus").textContent = "Escribe el nombre del nivel."; return; }
         const arr = list.filter(x=>x.id!==d.id);
@@ -2278,6 +2291,17 @@ body.is-home aside{display:none}
       lim.push({type:"new", name:"", left:"+", right:"", label:"Nivel nuevo en la lista (todavía no está)"});
       return lim;
     }
+    if (sendKind === "plus" || sendKind === "plat"){
+      const tgt = sendKind, base = tgt === "plus" ? plusLevels().map((d,i) => ({d, pos:i+1})).filter(x => x.d.unrated) : (state.plat||[]).map((d,i) => ({d, pos:i+1}));
+      base.forEach(({d,pos}) => { if (!q || nameHit(d.name, q) || posQ === pos) out.push({type:"d", id:d.id, name:d.name, left:"#"+pos, right: tgt === "plus" ? "Lista+ · unrated" : "Plataforma"}); });
+      const lim = out.slice(0, q ? 14 : 8);
+      if (q){
+        (state.upcoming||[]).forEach(u => { if (nameHit(u.name, q)) lim.push({type:"new", target:tgt, baseKind:"up", baseId:u.id, name:u.name, gdId:u.levelId||"", left:"Nuevo", right:`Está en Futuros niveles · agregarlo a ${CTX_NAME[tgt]}`}); });
+        (state.runs||[]).forEach(r => { if (nameHit(r.name, q)) lim.push({type:"new", target:tgt, baseKind:"run", baseId:r.id, name:r.name, gdId:r.levelId||"", left:"Nuevo", right:`Está en Hardest runs · agregarlo a ${CTX_NAME[tgt]}`}); });
+      }
+      lim.push({type:"new", target:tgt, name:"", left:"+", right:"", label: tgt === "plus" ? "Nivel unrated nuevo (todavía no está en la Lista+)" : "Nivel de plataforma nuevo (todavía no está)"});
+      return lim;
+    }
     const arr = sendKind === "run" ? (state.runs||[]) : (state.upcoming||[]);
     arr.forEach(u => { if (!q || nameHit(u.name, q)) out.push({type: sendKind === "run" ? "r" : "u", id:u.id, name:u.name, left:"", right: sendKind === "up" && u.player ? `${u.player} · ${upProgText(u)}` : ""}); });
     const lim = out.slice(0, q ? 12 : 8);
@@ -2304,7 +2328,9 @@ body.is-home aside{display:none}
     const ups = state.upcoming || [];
     html += `<div class="sendgrid"><form class="panel" id="sf2">
       <div class="seg" role="group" aria-label="Tipo de nivel">
-        <button type="button" data-kind="list" aria-pressed="${sendKind==="list"}">Nivel de la lista</button>
+        <button type="button" data-kind="list" aria-pressed="${sendKind==="list"}">Lista</button>
+        <button type="button" data-kind="plus" aria-pressed="${sendKind==="plus"}">Lista+ (unrated)</button>
+        <button type="button" data-kind="plat" aria-pressed="${sendKind==="plat"}">Plataforma</button>
         <button type="button" data-kind="up" aria-pressed="${sendKind==="up"}">Futuro nivel</button>
         <button type="button" data-kind="run" aria-pressed="${sendKind==="run"}">Hardest run</button>
       </div>
@@ -2315,6 +2341,7 @@ body.is-home aside{display:none}
       <div class="grid2" id="s_neww" style="margin-top:10px" hidden>
         <label class="f">Nombre del nivel<input id="s_new" maxlength="60" placeholder="Ej. Tartarus"></label>
         <label class="f" id="s_gidw">ID del nivel<input id="s_gid" inputmode="numeric" maxlength="12" placeholder="Ej. 59075347"></label>
+        <label class="hint" id="s_unrw" style="display:flex;gap:8px;align-items:center;font-weight:600;align-self:end"><input type="checkbox" id="s_unr"> Es un nivel unrated</label>
       </div>
       <p class="hint" id="s_rule" style="margin:6px 0 0"></p>
       <div class="grid2" style="margin-top:12px">
@@ -2337,7 +2364,7 @@ body.is-home aside{display:none}
     if (!mySubs.length) return `<p class="hint" style="margin:0">No tienes envíos esperando revisión.</p>`;
     return `<div class="sublist">${mySubs.map(x => `<div class="subitem" style="grid-template-columns:minmax(0,1fr)"><div class="stxt">
       <div class="sl">${esc(x.levelName)} · ${x.kind === "copy" ? `${esc(copyTypeName(x.copyType))} · ID ${esc(x.gdId)}` : (x.kind === "run" ? x.from + "–" : "") + x.progress + "%"}</div>
-      <div class="sm">${x.kind === "up" ? "Futuro nivel · " : x.kind === "run" ? "Hardest run · " : x.kind === "copy" ? "Copia permitida · " : x.kind === "new" ? `Nivel nuevo en la lista · ID ${esc(x.gdId)} · ` : ""}enviado ${new Date(x.date).toLocaleDateString("es")}</div></div>
+      <div class="sm">${x.kind === "up" ? "Futuro nivel · " : x.kind === "run" ? "Hardest run · " : x.kind === "copy" ? "Copia permitida · " : x.kind === "new" ? `Nivel nuevo en ${esc(CTX_NAME[x.target || "main"])} · ID ${esc(x.gdId)} · ` : ""}enviado ${new Date(x.date).toLocaleDateString("es")}</div></div>
       <div class="sacts">${x.video ? `<a href="${esc(x.video)}" target="_blank" rel="noopener">Video ↗</a>` : ""}<button class="ibtn" data-cancel="${esc(x.id)}">Cancelar envío</button></div></div>`).join("")}</div>`;
   }
   async function loadMySubs(){
@@ -2367,11 +2394,13 @@ body.is-home aside{display:none}
       const isNew = !!pk && (pk.type === "new" || pk.type === "other");
       $("#s_neww").hidden = !isNew; $("#s_new").required = isNew;
       $("#s_gidw").hidden = !(pk && pk.type === "new"); $("#s_gid").required = !!(pk && pk.type === "new");
+      $("#s_unrw").hidden = !(pk && pk.type === "other");
       pr.disabled = false;
       if (!pk){ $("#s_rule").textContent = "Busca el nivel por su nombre y tócalo para elegirlo."; pr.min = 1; return; }
       if (pk.type === "new"){
         pr.value = 100; pr.disabled = true;
-        $("#s_rule").textContent = "Pon el nombre y la ID del nivel. Un moderador lo revisa, le agrega los creadores y las tags, y luego lo pone en la lista contigo como su primer vencedor. Para un nivel nuevo solo cuenta el 100%.";
+        const where = pk.target === "plus" ? "la Lista+" : pk.target === "plat" ? "la lista de Plataforma" : "la lista";
+        $("#s_rule").textContent = `Pon el nombre y la ID del nivel. Un moderador lo revisa, le agrega los creadores y las tags, y luego lo pone en ${where} contigo como su primer vencedor. Para un nivel nuevo solo cuenta el 100%.`;
         return;
       }
       if (pk.type === "other" || pk.type === "u" || pk.type === "r"){
@@ -2408,7 +2437,7 @@ body.is-home aside{display:none}
       e.preventDefault();
       const st = $("#s_st"), progress = Math.round(+pr.value), pk = sendPick;
       if (!pk){ st.textContent = "Busca el nivel y tócalo para elegirlo."; return; }
-      let levelName = "", levelId = pk.id, kind = sendKind, extra = {};
+      let levelName = "", levelId = pk.id, kind = sendKind === "plus" || sendKind === "plat" ? "list" : sendKind, extra = {};
       if (pk.type === "d"){
         const d = (findLevel(pk.id)||{}).d; if (!d){ st.textContent = "Ese nivel ya no está en la lista."; return; }
         const rule = levelRule(d.id);
@@ -2418,11 +2447,13 @@ body.is-home aside{display:none}
         levelName = $("#s_new").value.trim(); const gid = $("#s_gid").value.trim();
         if (levelName.length < 2){ st.textContent = "Escribe el nombre del nivel."; return; }
         if (!/^\d{1,12}$/.test(gid)){ st.textContent = "Escribe la ID del nivel (solo números)."; return; }
-        const dup = state.demons.findIndex(d => String(d.levelId||"").trim() === gid || pkey(d.name) === pkey(levelName));
-        if (dup >= 0){ st.textContent = `${state.demons[dup].name} ya está en la lista (#${dup+1}). Búscalo por su nombre.`; return; }
-        kind = "new"; levelId = "new"; extra = {gdId: gid, baseKind: pk.baseKind || "", baseId: pk.baseId || ""};
+        const tgt = pk.target || "main", pool = levelsOf(tgt);
+        const dup = pool.findIndex(d => String(d.levelId||"").trim() === gid || pkey(d.name) === pkey(levelName));
+        if (dup >= 0){ st.textContent = `${pool[dup].name} ya está en ${CTX_NAME[tgt]} (#${dup+1}). Búscalo por su nombre.`; return; }
+        kind = "new"; levelId = "new"; extra = {gdId: gid, baseKind: pk.baseKind || "", baseId: pk.baseId || "", target: tgt};
       } else if (pk.type === "other"){
         levelName = $("#s_new").value.trim(); levelId = "new";
+        if ($("#s_unr").checked) extra.unrated = true;
         if (levelName.length < 2){ st.textContent = "Escribe el nombre del nivel."; return; }
       } else {
         const u = (sendKind === "run" ? (state.runs||[]) : (state.upcoming||[])).find(x => x.id === pk.id); if (!u){ st.textContent = "Elige un nivel."; return; }
@@ -2433,7 +2464,7 @@ body.is-home aside{display:none}
       st.textContent = "Enviando…";
       try {
         await api("/api/envios", {kind, levelId, levelName, progress: kind === "new" ? 100 : progress, from, video: $("#s_vid").value.trim(), note: $("#s_note").value.trim(), device: $("#s_dev").value, ...extra});
-        st.textContent = kind === "new" ? "¡Enviado! Un moderador revisará el nivel y lo agregará a la lista." : "¡Enviado! Un moderador lo revisará pronto.";
+        st.textContent = kind === "new" ? `¡Enviado! Un moderador revisará el nivel y lo agregará a ${CTX_NAME[extra.target || "main"]}.` : "¡Enviado! Un moderador lo revisará pronto.";
         $("#s_vid").value = ""; $("#s_note").value = ""; $("#s_new").value = ""; $("#s_gid").value = "";
         sendPick = null; q.value = ""; showRes(); upd();
         loadMySubs();
@@ -2457,10 +2488,11 @@ body.is-home aside{display:none}
   }
   function subTarget(x){
     if (x.kind === "new"){
-      const i = state.demons.findIndex(d => (x.gdId && String(d.levelId||"").trim() === String(x.gdId)) || pkey(d.name) === pkey(x.levelName));
-      if (i >= 0){ const d = state.demons[i]; return {d, pos: i+1, exists: true, text: `Ese nivel ya está en la lista (#${i+1} ${d.name}). Al aceptar se agrega como récord de 100%.`}; }
+      const tgt = ["plus","plat"].includes(x.target) ? x.target : "main", pool = levelsOf(tgt);
+      const i = pool.findIndex(d => (x.gdId && String(d.levelId||"").trim() === String(x.gdId)) || pkey(d.name) === pkey(x.levelName));
+      if (i >= 0){ const d = pool[i]; return {d, pos: i+1, ctx: tgt, exists: true, text: `Ese nivel ya está en ${CTX_NAME[tgt]} (#${i+1} ${d.name}). Al aceptar se agrega como récord de 100%.`}; }
       const base = x.baseKind === "up" ? (state.upcoming||[]).find(y => y.id === x.baseId) : x.baseKind === "run" ? (state.runs||[]).find(y => y.id === x.baseId) : null;
-      return {isNew: true, base, text: `Nivel nuevo para la lista (ID ${x.gdId})${base ? `, ahora está en ${x.baseKind === "up" ? "Futuros niveles" : "Hardest runs"}` : ""}. Al tocar “Revisar y agregar” completas los creadores, las tags y la posición; ${x.player} queda como su primer vencedor.`};
+      return {isNew: true, base, ctx: tgt, text: `Nivel nuevo para ${tgt === "plus" ? "la Lista+ (unrated)" : tgt === "plat" ? "Plataforma" : "la lista"} (ID ${x.gdId})${base ? `, ahora está en ${x.baseKind === "up" ? "Futuros niveles" : "Hardest runs"}` : ""}. Al tocar “Revisar y agregar” completas los creadores, las tags y la posición; ${x.player} queda como su primer vencedor.`};
     }
     if (x.kind === "copy"){
       const fl = findLevel(x.levelId); if (!fl) return null;
@@ -2497,7 +2529,7 @@ body.is-home aside{display:none}
     if (!pending.length) return html + `<div class="empty"><strong>No hay récords pendientes</strong>Cuando un jugador envíe uno, aparecerá aquí.</div>`;
     return html + `<div class="sublist">${pending.map(x => {
       const t = subTarget(x);
-      const where = !t ? "" : x.kind === "new" ? (t.exists ? `#${t.pos} · ya en la lista` : "Nivel nuevo en la lista") : x.kind === "copy" ? `#${t.pos} · copia permitida` : x.kind === "run" ? (t.isNew ? "Hardest run nuevo" : `Hardest runs #${t.pos}`) : x.kind === "up" ? (t.isNew ? "Futuro nivel nuevo" : "Futuro nivel") : t.ctx === "plat" ? `Plataforma #${t.pos}` : t.ctx === "plus" ? `Lista+ #${t.pos} · unrated` : `#${t.pos} · ${section(t.pos)==="main"?"Lista principal":section(t.pos)==="ext"?"Lista extendida":"Legacy"}`;
+      const where = !t ? "" : x.kind === "new" ? (t.exists ? `${CTX_NAME[t.ctx]} #${t.pos} · ya está` : `Nivel nuevo en ${CTX_NAME[t.ctx]}`) : x.kind === "copy" ? `#${t.pos} · copia permitida` : x.kind === "run" ? (t.isNew ? "Hardest run nuevo" : `Hardest runs #${t.pos}`) : x.kind === "up" ? (t.isNew ? "Futuro nivel nuevo" : "Futuro nivel") : t.ctx === "plat" ? `Plataforma #${t.pos}` : t.ctx === "plus" ? `Lista+ #${t.pos} · unrated` : `#${t.pos} · ${section(t.pos)==="main"?"Lista principal":section(t.pos)==="ext"?"Lista extendida":"Legacy"}`;
       return `<div class="subitem">${avHTML(x.player, playerAvatar(x.player), 40)}<div class="stxt">
         <div class="sl">${plink(x.player)}${x.kind === "copy" || x.kind === "run" || x.kind === "up" ? "" : devIcon(x.device)} · ${esc(x.levelName)} · ${x.kind === "copy" ? `${esc(copyTypeName(x.copyType))} · ID ${esc(x.gdId)}` : (x.kind === "run" ? x.from + "–" : "") + x.progress + "%"}</div>
         <div class="sm">${where ? esc(where) + " · " : ""}enviado ${new Date(x.date).toLocaleString("es")}</div>
@@ -2513,10 +2545,11 @@ body.is-home aside{display:none}
     if (state.discordNotify === false || x.kind === "copy") return;
     const md = v => String(v || "").replace(/([*_~`|>\\])/g, "\\$1");
     const fl = x.kind === "new" ? null : findLevel(x.levelId);
-    const pos = x.kind === "new" ? state.demons.findIndex(d => String(d.levelId||"") === String(x.gdId)) + 1 : fl && fl.ctx === "main" ? fl.pos : 0;
+    const ntg = ["plus","plat"].includes(x.target) ? x.target : "main";
+    const pos = x.kind === "new" ? levelsOf(ntg).findIndex(d => String(d.levelId||"") === String(x.gdId)) + 1 : fl && fl.ctx === "main" ? fl.pos : 0;
     const where = fl && fl.ctx !== "main" ? ` (${CTX_NAME[fl.ctx]} #${fl.pos})` : "";
     let text;
-    if (x.kind === "new") text = `🥇 El jugador **${md(x.player)}** ha sido el primer vencedor de **${md(x.levelName)}** en el país${pos ? ` (#${pos})` : ""}`;
+    if (x.kind === "new") text = `🥇 El jugador **${md(x.player)}** ha sido el primer vencedor de **${md(x.levelName)}** en el país${pos ? (ntg === "main" ? ` (#${pos})` : ` (${CTX_NAME[ntg]} #${pos})`) : ""}`;
     else if (x.kind === "run") text = `🔥 **${md(x.player)}** hizo un run de ${x.from||0}–${x.progress}% en **${md(x.levelName)}** (Hardest runs)`;
     else if (x.kind === "up") text = `⏳ **${md(x.player)}** tiene ${x.progress}% en **${md(x.levelName)}** (Futuros niveles)`;
     else if (x.progress >= 100) text = `🏆 **${md(x.player)}** completó **${md(x.levelName)}**${pos ? ` (#${pos})` : where}`;
@@ -2543,7 +2576,7 @@ body.is-home aside{display:none}
       if (x.kind === "new" && t.isNew){
         const baseKey = t.base ? (x.baseKind === "up" ? "u:" : "r:") + t.base.id : "";
         const pre = baseKey ? (levelSource(baseKey, "d") || {}) : {};
-        openDemonForm(null, {prefill: {...pre, name: x.levelName, levelId: String(x.gdId), verifier: x.player, video: x.video, verDevice: x.device === "mobile" ? "mobile" : undefined, verDate: undefined, vthumb: undefined}, moveFrom: baseKey || null, removeDefault: true, fromSub: x});
+        openDemonForm(null, {ctx: t.ctx, prefill: {...pre, name: x.levelName, levelId: String(x.gdId), verifier: x.player, video: x.video, verDevice: x.device === "mobile" ? "mobile" : undefined, verDate: undefined, vthumb: undefined}, moveFrom: baseKey || null, removeDefault: true, fromSub: x});
         return;
       }
       b.disabled = true;
@@ -2559,12 +2592,12 @@ body.is-home aside{display:none}
       const withRec = (r, prog) => { const o = {...r, progress: prog, video: x.video, ...extra}; if (!extra.device) delete o.device; if (!extra.date) delete o.date; if (!extra.vthumb) delete o.vthumb; return o; };
       let next;
       if (x.kind === "new"){
-        next = {...state, demons: state.demons.map(d => {
-          if (d.id !== t.d.id || pkey(d.verifier) === pkey(x.player)) return d;
+        next = mapLevel(state, t.d.id, d => {
+          if (pkey(d.verifier) === pkey(x.player)) return d;
           const recs = (d.records||[]).slice(), i = recs.findIndex(r => pkey(r.player) === pkey(x.player));
           if (i < 0) recs.push(withRec({player:x.player}, 100)); else recs[i] = withRec(recs[i], 100);
           return {...d, records:recs};
-        })};
+        });
         x = {...x, kind:"list", levelId: t.d.id, levelName: t.d.name};
       } else if (x.kind === "copy"){
         next = mapLevel(state, x.levelId, d => (d.copies||[]).some(c => String(c.gdId) === String(x.gdId)) ? d
@@ -2572,7 +2605,7 @@ body.is-home aside{display:none}
       } else if (x.kind === "run"){
         const rec = {player:x.player, from:x.from||0, to:x.progress, video:x.video};
         if (t.isNew){
-          next = {...state, runs: [...(state.runs||[]), {id:uid(), name:x.levelName, publisher:"", creator:"", levelId:"", video:"", thumb:"", notes:"", records:[rec]}]};
+          next = {...state, runs: [...(state.runs||[]), {id:uid(), name:x.levelName, publisher:"", creator:"", levelId:"", video:"", thumb:"", notes:"", records:[rec], ...(x.unrated ? {unrated:true} : {})}]};
         } else {
           const id = t.r.id;
           next = {...state, runs: state.runs.map(d => {
@@ -2586,7 +2619,7 @@ body.is-home aside{display:none}
         }
       } else if (x.kind === "up"){
         if (t.isNew){
-          const nu = {id:uid(), name:x.levelName, publisher:"", creator:"", levelId:"", player:x.player, progress:x.progress, video:x.video, thumb:"", notes:""};
+          const nu = {id:uid(), name:x.levelName, publisher:"", creator:"", levelId:"", player:x.player, progress:x.progress, video:x.video, thumb:"", notes:"", ...(x.unrated ? {unrated:true} : {})};
           next = {...state, upcoming: [...(state.upcoming||[]), nu]};
         } else {
           const id = t.u.id;
@@ -3403,42 +3436,43 @@ body.is-home aside{display:none}
           sbtn.disabled = false; $("#formStatus").textContent = "";
           if (!document.getElementById("df")) return; // se cerró la ventana mientras buscaba
         }
+        let next, p;
         if (ctx === "plat"){
           nd.req = null;
           const arr = (state.plat||[]).filter(x=>x.id!==d.id);
-          const p = Math.max(1, Math.min(arr.length+1, Number($("#f_pos").value)||arr.length+1));
+          p = Math.max(1, Math.min(arr.length+1, Number($("#f_pos").value)||arr.length+1));
           arr.splice(p-1, 0, nd);
-          save({...state, plat:arr}); close(); return;
-        }
-        if (ctx === "plus"){
+          next = applyMove({...state, plat:arr}, opts, nd.id, "d");
+        } else if (ctx === "plus"){
           nd.unrated = true;
           const merged = plusLevels().filter(x=>x.id!==d.id);
-          const p = Math.max(1, Math.min(merged.length+1, Number($("#f_pos").value)||merged.length+1));
+          p = Math.max(1, Math.min(merged.length+1, Number($("#f_pos").value)||merged.length+1));
           const prev = merged[p-2], plus = (state.plus||[]).filter(x=>x.id!==d.id);
           let j;
           if (!prev){ nd.after = ""; j = plus.findIndex(x => (x.after||"") === ""); }
           else if (prev.unrated){ nd.after = prev.after || ""; j = plus.findIndex(x => x.id === prev.id) + 1; }
           else { nd.after = prev.id; j = plus.findIndex(x => (x.after||"") === prev.id); }
           plus.splice(j < 0 ? plus.length : j, 0, nd);
-          save({...state, plus}); close(); return;
+          next = applyMove({...state, plus}, opts, nd.id, "d");
+        } else {
+          const arr = state.demons.filter(x=>x.id!==d.id);
+          p = Math.max(1, Math.min(arr.length+1, Number($("#f_pos").value)||arr.length+1));
+          arr.splice(p-1, 0, nd);
+          next = applyMove({...state, demons:arr}, opts, nd.id, "d");
         }
-        const arr = state.demons.filter(x=>x.id!==d.id);
-        const p = Math.max(1, Math.min(arr.length+1, Number($("#f_pos").value)||arr.length+1));
-        arr.splice(p-1, 0, nd);
-        const next = applyMove({...state, demons:arr}, opts, nd.id, "d");
         if (opts.fromSub){
           const sub = opts.fromSub, btn = $("#df button[type=submit]");
           btn.disabled = true; $("#formStatus").textContent = "Guardando…";
-          Promise.resolve(save(next, {log:true})).then(async ok => {
+          Promise.resolve(save(next, {log: ctx === "main"})).then(async ok => {
             if (ok === false){ btn.disabled = false; $("#formStatus").textContent = "No se pudo guardar. Intenta otra vez."; return; }
             close();
-            try { await dropSub(sub.id); setStatus(`${nd.name} agregado a la lista (#${p}).`, "ok"); } catch (err) { setStatus(err.message, "err"); }
-            notifyDiscord({...sub, kind:"new", levelName: nd.name, gdId: nd.levelId});
+            try { await dropSub(sub.id); setStatus(`${nd.name} agregado a ${CTX_NAME[ctx]} (#${p}).`, "ok"); } catch (err) { setStatus(err.message, "err"); }
+            notifyDiscord({...sub, kind:"new", target: ctx, levelName: nd.name, gdId: nd.levelId});
             render();
           });
           return;
         }
-        save(next, {log:true}); close();
+        save(next, {log: ctx === "main"}); close();
       });
     });
   }
@@ -4154,7 +4188,7 @@ body.is-home aside{display:none}
     modal(`<h3>Changelog en Discord</h3>
       <form id="cdf">
       <label class="hint" style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="cd_on" ${c.on ? "checked" : ""}> Avisar en Discord cuando cambian los puestos de la Lista</label>
-      <p class="hint">Usa el webhook <b>DISCORD_CHANGELOG_WEBHOOK</b> si lo pones en Cloudflare (para mandarlo a otro canal); si no, el mismo <b>DISCORD_WEBHOOK</b> de los récords.</p>
+      <p class="hint">Lo manda el bot si en Cloudflare pusiste <b>DISCORD_CHANGELOG_CHANNEL_ID</b> (la ID del canal). Si no, usa el webhook <b>DISCORD_CHANGELOG_WEBHOOK</b> o el mismo <b>DISCORD_WEBHOOK</b> de los récords.</p>
       <p class="hint" style="margin-bottom:4px">Puedes usar: <code>{nivel}</code> <code>{puesto}</code> <code>{antes}</code> (puesto anterior) <code>{encima}</code> (el nivel de arriba) <code>{debajo}</code> (el de abajo) <code>{seccion}</code> <code>{seccion_antes}</code> <code>{creador}</code> <code>{verificador}</code>. Con <code>**texto**</code> sale en negrita. Si dejas una frase vacía, ese aviso no se manda.</p>
       ${CL_TYPES.map(([k, label, help]) => `<label class="f" style="margin-top:10px">${label} <span class="hint">${help}</span>
         <textarea data-cl="${k}" rows="2">${esc(c.tpl[k])}</textarea><span class="hint" data-clprev="${k}">Ejemplo: ${esc(sample(k))}</span></label>`).join("")}
@@ -4184,6 +4218,21 @@ body.is-home aside{display:none}
         save({...state, clDiscord: {on: $("#cd_on").checked, tpl: diff}}); close();
       });
     });
+  }
+
+
+  // ---------- tags más completados (perfil) ----------
+  let tagsAll = false;
+  function profileTagsHTML(entries){
+    const count = new Map();
+    const seen = new Set();
+    entries.forEach(e => { if (seen.has(e.d.id)) return; seen.add(e.d.id); levelTags(e.d).forEach(t => count.set(t, (count.get(t)||0) + 1)); });
+    const rows = [...count.entries()].sort((a,b) => b[1] - a[1] || TAGS.indexOf(a[0]) - TAGS.indexOf(b[0]));
+    if (!rows.length) return "";
+    const max = rows[0][1], shown = tagsAll ? rows : rows.slice(0, 8);
+    return `<div class="panel"><h3>Tags más completados</h3>
+      <div class="ptags">${shown.map(([t,n]) => `<div class="ptag" title="${n} ${n === 1 ? "nivel" : "niveles"} con el tag ${esc(t)}"><span class="tn">${esc(t)}</span><span class="tb"><i style="width:${Math.max(4, Math.round(n / max * 100))}%"></i></span><span class="tc">${n}</span></div>`).join("")}</div>
+      ${rows.length > 8 ? `<button type="button" class="ibtn ptags-more" id="tagsMore">${tagsAll ? "Ver menos" : `Ver los ${rows.length} tags`}</button>` : ""}</div>`;
   }
 
   // ---------- eventos ----------
