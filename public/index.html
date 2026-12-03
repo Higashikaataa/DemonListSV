@@ -429,6 +429,9 @@ body.is-home aside{display:none}
 .phero.has-lvbg{isolation:isolate}
 .phero.has-lvbg::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,color-mix(in srgb,var(--surface) 50%,transparent),color-mix(in srgb,var(--surface) 25%,transparent)),var(--lvbg) center/cover no-repeat}
 .phero.has-lvbg .pbody{text-shadow:0 1px 4px rgba(0,0,0,.55)}
+#pageBg,#pageDim{position:fixed;inset:0;z-index:-2;pointer-events:none}
+#pageBg{background-size:cover;background-repeat:no-repeat;transition:background-image .3s}
+#pageBg[hidden],#pageDim[hidden]{display:none}
 .bgfx{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .7s ease;background-size:cover;background-position:center}
 .bgfx.on{opacity:1}
 /* Salón de la fama: todo se puede cambiar desde "Estilo" (variables --f*) */
@@ -532,7 +535,7 @@ body.is-home aside{display:none}
             <button class="btn" id="editSite">Editar sitio</button>
           </div>
           <div class="btn-row"><button class="btn" id="editBadges">Badges</button><button class="btn" id="editPacks">Packs</button><button class="btn" id="editCopyTypes">Tipos de copia</button><button class="btn" id="openBlocked">Nombres bloqueados</button></div>
-          <div class="btn-row"><button class="btn" id="editHome">Página de inicio</button><button class="btn" id="editAbout">“Acerca de” por pestaña</button><button class="btn" id="editTabThemes">Colores Lista+ / Plataforma</button><button class="btn" id="fillDates">Fechas de videos</button><button class="btn" id="clDiscordBtn">Changelog en Discord</button></div>
+          <div class="btn-row"><button class="btn" id="editHome">Página de inicio</button><button class="btn" id="editAbout">“Acerca de” por pestaña</button><button class="btn" id="editTabThemes">Colores Lista+ / Plataforma</button><button class="btn" id="fillDates">Fechas de videos</button><button class="btn" id="clDiscordBtn">Changelog en Discord</button><button class="btn" id="tabBgsBtn">Fondos por pestaña</button></div>
           <button class="btn" id="openJson">Importar / exportar JSON</button>
           <button class="btn" id="logoutBtn">Salir del modo editor</button>
         </div>
@@ -542,6 +545,7 @@ body.is-home aside{display:none}
   </aside>
 </main>
 
+<div id="pageBg" aria-hidden="true" hidden></div><div id="pageDim" aria-hidden="true" hidden></div>
 <div class="bgfx" id="bgfxA" aria-hidden="true"></div><div class="bgfx" id="bgfxB" aria-hidden="true"></div>
 <div id="modalRoot"></div>
 <div id="tip" role="tooltip" hidden></div>
@@ -842,15 +846,33 @@ body.is-home aside{display:none}
         if (base) root.style.setProperty(v, `color-mix(in srgb, ${base} ${alpha}%, transparent)`);
       });
     }
-    if (t.bg){
-      const dim = Math.max(0, Math.min(95, Number(t.bgDim ?? 80)));
-      document.body.style.backgroundImage = `linear-gradient(color-mix(in srgb, var(--bg) ${dim}%, transparent), color-mix(in srgb, var(--bg) ${dim}%, transparent)), url("${String(t.bg).replace(/["\\]/g,"")}")`;
-      document.body.style.backgroundSize = "cover";
-      document.body.style.backgroundPosition = "center";
-      document.body.style.backgroundAttachment = "fixed";
-    } else {
-      ["backgroundImage","backgroundSize","backgroundPosition","backgroundAttachment"].forEach(k => document.body.style[k] = "");
-    }
+    // Fondo: el de la pestaña (si tiene uno propio) o el general
+    const pb = loaded ? (state.tabBgs||{})[pageKey()] : null, useTab = pb && pb.bg;
+    const src = useTab ? pb.bg : t.bg, el = $("#pageBg");
+    ["backgroundImage","backgroundSize","backgroundPosition","backgroundAttachment"].forEach(k => document.body.style[k] = "");
+    if (src){
+      const dim = Math.max(0, Math.min(95, Number((useTab ? pb.dim : t.bgDim) ?? 80)));
+      const blur = useTab ? Math.max(0, Math.min(20, Number(pb.blur) || 0)) : 0;
+      const g = `color-mix(in srgb, var(--bg) ${dim}%, transparent)`;
+      const img = `url("${String(src).replace(/["\\]/g,"")}")`;
+      if (el.dataset.src !== src + "|" + dim + "|" + blur + "|" + (useTab ? pb.pos : "")){
+        el.dataset.src = src + "|" + dim + "|" + blur + "|" + (useTab ? pb.pos : "");
+        el.style.backgroundImage = img;
+        el.style.backgroundPosition = useTab && ["top","bottom","left","right"].includes(pb.pos) ? pb.pos : "center";
+        el.style.filter = blur ? `blur(${blur}px)` : "";
+        el.style.inset = blur ? `-${blur * 2}px` : "0";
+        $("#pageDim").style.background = g;
+      }
+      el.hidden = false; $("#pageDim").hidden = false;
+    } else { el.hidden = true; $("#pageDim").hidden = true; el.dataset.src = ""; }
+  }
+  // A qué pestaña pertenece lo que se está viendo (para su fondo propio)
+  function pageKey(){
+    if (openDemon) return curCtx();
+    if (openPlayer) return "profile";
+    if (openUp) return "up";
+    if (openRun) return "runs";
+    return tab;
   }
 
   // ---------- fotos de perfil ----------
@@ -4235,6 +4257,39 @@ body.is-home aside{display:none}
       ${rows.length > 8 ? `<button type="button" class="ibtn ptags-more" id="tagsMore">${tagsAll ? "Ver menos" : `Ver los ${rows.length} tags`}</button>` : ""}</div>`;
   }
 
+
+  // ---------- fondo distinto en cada pestaña ----------
+  const BG_TABS = [["home","Inicio"],["main","Lista (y páginas de sus niveles)"],["plus","Lista+ (y sus niveles)"],["plat","Plataforma (y sus niveles)"],
+    ["up","Futuros niveles"],["runs","Hardest runs"],["packs","Packs"],["live","En vivo"],["stats","Leaderboard"],["profile","Perfiles de jugadores"],
+    ["roul","Ruleta"],["fame","Salón de la fama"],["send","Subir récord"]];
+  function openTabBgs(){
+    const cur = state.tabBgs || {}, gen = state.theme || {};
+    modal(`<h3>Fondos por pestaña</h3>
+      <p class="hint" style="margin-top:0">Cada pestaña puede tener su propia imagen de fondo. Las que dejes vacías usan el fondo general de “Editar sitio”${gen.bg ? "" : " (ahora no tienes uno)"}.</p>
+      <form id="tbf">${BG_TABS.map(([k, label]) => { const b = cur[k] || {}; return `<details class="hc-edit" data-k="${k}" ${b.bg ? "open" : ""}>
+        <summary style="cursor:pointer;font-weight:700">${label}${b.bg ? "" : ` <span class="hint">(fondo general)</span>`}</summary>
+        <label class="f" style="margin-top:8px">Imagen${imgField("tb_" + k, b.bg || "", "Link de la imagen o pulsa Subir")}</label>
+        <div class="grid2" style="margin-top:8px">
+          <label class="f">Oscurecer: <span class="rv" data-u="%">${b.dim ?? gen.bgDim ?? 80}%</span><input type="range" data-f="dim" min="0" max="95" step="5" value="${b.dim ?? gen.bgDim ?? 80}"></label>
+          <label class="f">Desenfoque: <span class="rv" data-u="px">${b.blur ?? 0}px</span><input type="range" data-f="blur" min="0" max="20" step="1" value="${b.blur ?? 0}"></label>
+          <label class="f">Parte de la imagen que se ve<select data-f="pos">${[["center","Centro"],["top","Arriba"],["bottom","Abajo"],["left","Izquierda"],["right","Derecha"]].map(([v,l]) => `<option value="${v}" ${(b.pos||"center") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+        </div></details>`; }).join("")}
+      <div class="foot"><span class="status" id="tbStatus"></span><button type="button" class="btn" id="cancel">Cancelar</button><button class="btn primary" type="submit">Guardar</button></div></form>`, close => {
+      $("#cancel").onclick = close;
+      bindUploads($("#tbStatus"));
+      $("#tbf").addEventListener("input", e => { if (e.target.type === "range"){ const rv = e.target.closest("label").querySelector(".rv"); if (rv) rv.textContent = e.target.value + rv.dataset.u; } });
+      $("#tbf").addEventListener("submit", e => {
+        e.preventDefault();
+        const out = {};
+        document.querySelectorAll("#tbf details[data-k]").forEach(d => {
+          const k = d.dataset.k, bg = $("#tb_" + k).value.trim(); if (!bg) return;
+          out[k] = {bg, dim: Number(d.querySelector('[data-f="dim"]').value), blur: Number(d.querySelector('[data-f="blur"]').value), pos: d.querySelector('[data-f="pos"]').value};
+        });
+        save({...state, tabBgs: out}); close();
+      });
+    });
+  }
+
   // ---------- eventos ----------
   $("#tabs").addEventListener("click", e => {
     const t = e.target.closest(".tab"); if (!t) return;
@@ -4259,6 +4314,7 @@ body.is-home aside{display:none}
   $("#editAbout").onclick = openAboutEditor;
   $("#fillDates").onclick = openFillDates;
   $("#clDiscordBtn").onclick = openClDiscord;
+  $("#tabBgsBtn").onclick = openTabBgs;
   $("#editTabThemes").onclick = () => openTabThemeEditor(tab === "plat" ? "plat" : "plus");
   const goHome = () => { tab = homeOn() ? "home" : "main"; openDemon = openPlayer = openUp = openRun = null; query = ""; tagFilter.clear(); render(); window.scrollTo({top:0, behavior:"smooth"}); };
   $("#brand").addEventListener("click", goHome);
