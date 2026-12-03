@@ -95,8 +95,11 @@ export async function onRequestPost({ request, env }) {
     if (progress !== 100) return json({ error: "Para agregar un nivel nuevo a la lista tienes que haberlo completado (100%)." }, 400);
     const main = await env.LIST.get("main", "json");
     const pk = n => String(n || "").trim().toLowerCase();
-    const dup = main && Array.isArray(main.demons) ? main.demons.find(d => String(d.levelId || "").trim() === gdId || pk(d.name) === pk(levelName)) : null;
-    if (dup) return json({ error: `${dup.name} ya está en la lista. Búscalo por su nombre y envíalo desde ahí.` }, 409);
+    // target: "main" (Lista), "plus" (Lista+ / unrated) o "plat" (Plataforma)
+    const target = ["plus", "plat"].includes(b.target) ? b.target : "main";
+    const pool = !main ? [] : target === "plat" ? (main.plat || []) : target === "plus" ? [...(main.demons || []), ...(main.plus || [])] : (main.demons || []);
+    const dup = pool.find(d => d && (String(d.levelId || "").trim() === gdId || pk(d.name) === pk(levelName)));
+    if (dup) return json({ error: `${dup.name} ya está en esa lista. Búscalo por su nombre y envíalo desde ahí.` }, 409);
   }
   if (!(progress >= 1 && progress <= 100)) return json({ error: "El progreso debe estar entre 1 y 100." }, 400);
   if (kind === "run" && !(from >= 0 && from < progress)) return json({ error: "El run debe empezar antes de donde termina (ej. 20 a 100)." }, 400);
@@ -112,11 +115,13 @@ export async function onRequestPost({ request, env }) {
   const meta = { player: me.name, kind, levelId, levelName, progress, video, note, date: Date.now() };
   if (kind === "run") meta.from = from;
   if (b.device === "mobile") meta.device = "mobile"; // si no, PC
+  if (b.unrated && (kind === "up" || kind === "run") && levelId === "new") meta.unrated = true;
   if (kind === "new") {
     meta.levelId = "new";
     meta.gdId = String(b.gdId).trim();
     meta.baseKind = ["up", "run"].includes(b.baseKind) ? b.baseKind : "";
     meta.baseId = meta.baseKind && /^[\w-]{1,40}$/.test(String(b.baseId || "")) ? String(b.baseId) : "";
+    meta.target = ["plus", "plat"].includes(b.target) ? b.target : "main";
   }
   await env.LIST.put(id, "1", { metadata: meta });
   return json({ ok: true, item: { id, ...meta } });
