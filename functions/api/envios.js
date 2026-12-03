@@ -72,7 +72,7 @@ export async function onRequestPost({ request, env }) {
     if (!copyType) return json({ error: "Elige el tipo de copia." }, 400);
     if (!/^\d{1,12}$/.test(gdId)) return json({ error: "La ID del nivel debe ser solo números." }, 400);
     const main = await env.LIST.get("main", "json");
-    const d = main && Array.isArray(main.demons) ? main.demons.find(x => x.id === levelId) : null;
+    const d = main ? [...(main.demons||[]), ...(main.plus||[]), ...(main.plat||[])].find(x => x && x.id === levelId) : null; // Lista, Lista+ o Plataforma
     if (!d) return json({ error: "Ese nivel no está en la lista." }, 404);
     const pk = n => String(n || "").trim().toLowerCase();
     if (!(pk(d.verifier) === me.k || (d.records || []).some(r => pk(r.player) === me.k)))
@@ -102,7 +102,7 @@ export async function onRequestPost({ request, env }) {
   if (kind === "run" && !(from >= 0 && from < progress)) return json({ error: "El run debe empezar antes de donde termina (ej. 20 a 100)." }, 400);
   let host = "";
   try { const u = new URL(video); if (u.protocol === "https:" || u.protocol === "http:") host = u.hostname.toLowerCase(); } catch {}
-  if (!/(^|\.)(youtube\.com|youtu\.be)$/.test(host)) return json({ error: "Pon el link de YouTube del video." }, 400);
+  if (!/(^|\.)(youtube\.com|youtu\.be|medal\.tv)$/.test(host)) return json({ error: "Pon el link del video (YouTube o Medal)." }, 400);
 
   const prefix = prefixFor(me.k);
   const mine = await env.LIST.list({ prefix });
@@ -111,6 +111,7 @@ export async function onRequestPost({ request, env }) {
   const id = prefix + Date.now().toString(36) + crypto.randomUUID().slice(0, 6);
   const meta = { player: me.name, kind, levelId, levelName, progress, video, note, date: Date.now() };
   if (kind === "run") meta.from = from;
+  if (b.device === "mobile") meta.device = "mobile"; // si no, PC
   if (kind === "new") {
     meta.levelId = "new";
     meta.gdId = String(b.gdId).trim();

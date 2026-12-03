@@ -53,7 +53,7 @@ export async function onRequestPost({ request, env }) {
   if (!(score >= 1 && score <= 100)) return json({ error: "El enjoyment debe ser de 1 a 100." }, 400);
 
   const main = await env.LIST.get("main", "json");
-  const d = main && Array.isArray(main.demons) ? main.demons.find(x => x.id === level) : null;
+  const d = main ? [...(main.demons||[]), ...(main.plus||[]), ...(main.plat||[])].find(x => x && x.id === level) : null; // Lista, Lista+ o Plataforma
   if (!d) return json({ error: "Ese nivel no está en la lista." }, 404);
   const can = pkey(d.verifier) === me.k || (d.records || []).some(r => pkey(r.player) === me.k);
   if (!can) return json({ error: "Solo pueden opinar quienes completaron el nivel o tienen su list%." }, 403);
