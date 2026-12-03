@@ -598,16 +598,16 @@ body.is-home aside{display:none}
   // Lista+ = todos los niveles de la Lista + los unrated. Cada unrated va pegado debajo del nivel
   // de la Lista que tiene encima ("after"); así los cambios de la Lista se reflejan solos.
   const CTX_NAME = {main:"Lista", plus:"Lista+", plat:"Plataforma"};
-  function plusLevels(){
-    const ids = new Set(state.demons.map(d => d.id)), groups = new Map(), orphans = [];
-    (state.plus||[]).forEach(u => {
+  function plusLevels(st = state){
+    const ids = new Set(st.demons.map(d => d.id)), groups = new Map(), orphans = [];
+    (st.plus||[]).forEach(u => {
       const a = u.after || "";
       if (a && !ids.has(a)) { orphans.push(u); return; }
       if (!groups.has(a)) groups.set(a, []);
       groups.get(a).push(u);
     });
     const out = [...(groups.get("") || [])];
-    state.demons.forEach(d => { out.push(d); out.push(...(groups.get(d.id) || [])); });
+    st.demons.forEach(d => { out.push(d); out.push(...(groups.get(d.id) || [])); });
     return out.concat(orphans);
   }
   const levelsOf = ctx => ctx === "plus" ? plusLevels() : ctx === "plat" ? (state.plat||[]) : state.demons;
@@ -3073,15 +3073,16 @@ body.is-home aside{display:none}
     ["remove","Quitado de la lista","Cuando se borra un nivel"]
   ];
   const CL_DEFAULT = {
-    top1: "👑 **{nivel}** es el nuevo **top 1** de la lista, por encima de **{debajo}**.",
-    add: "🆕 **{nivel}** fue colocado en el puesto **#{puesto}**, por encima de **{debajo}** y por debajo de **{encima}**.",
-    up: "⬆️ **{nivel}** subió del #{antes} al **#{puesto}**, por encima de **{debajo}**.",
-    down: "⬇️ **{nivel}** bajó del #{antes} al **#{puesto}**, por debajo de **{encima}**.",
-    secDown: "📉 **{nivel}** pasó a la {seccion} (#{puesto}).",
-    secUp: "📈 **{nivel}** subió a la {seccion} (#{puesto}).",
-    remove: "❌ **{nivel}** fue quitado de la lista (estaba en el #{antes})."
+    top1: "👑 **{nivel}** es el nuevo **top 1** de la {lista}, por encima de **{debajo}**.{en_lista_plus}",
+    add: "🆕 **{nivel}** fue colocado en el puesto **#{puesto}** de la {lista}, por encima de **{debajo}** y por debajo de **{encima}**.{en_lista_plus}",
+    up: "⬆️ **{nivel}** subió del #{antes} al **#{puesto}** en la {lista}, por encima de **{debajo}**.{en_lista_plus}",
+    down: "⬇️ **{nivel}** bajó del #{antes} al **#{puesto}** en la {lista}, por debajo de **{encima}**.{en_lista_plus}",
+    secDown: "📉 **{nivel}** pasó a la {seccion} (#{puesto} en la {lista}).",
+    secUp: "📈 **{nivel}** subió a la {seccion} (#{puesto} en la {lista}).",
+    remove: "❌ **{nivel}** fue quitado de la {lista} (estaba en el #{antes})."
   };
-  const clCfg = () => ({on: !!(state.clDiscord && state.clDiscord.on), tpl: {...CL_DEFAULT, ...((state.clDiscord||{}).tpl||{})}});
+  const clCfg = () => { const c = state.clDiscord || {}; return {on: !!c.on, onPlus: !!c.onPlus, onPlat: !!c.onPlat, tpl: {...CL_DEFAULT, ...(c.tpl||{})}}; };
+  const CL_LIST_NAME = {main: "Lista", plus: "Lista+", plat: "lista de Plataforma"};
   // Niveles que de verdad se movieron (no los que solo se corrieron un puesto): los que quedan fuera
   // de la subsecuencia creciente más larga de sus puestos anteriores
   function listMoves(oldArr, newArr, cfg){
@@ -3110,6 +3111,7 @@ body.is-home aside{display:none}
   function clLine(e, tpl){
     const md = v => String(v || "").replace(/([*_~`|>\\])/g, "\\$1");
     const vars = {nivel: md(e.d.name), puesto: e.pos || "", antes: e.before || "", encima: md(e.above) || "nadie", debajo: md(e.below) || "nadie",
+      lista: CL_LIST_NAME[e.list || "main"], puesto_plus: e.plusPos || e.pos || "", en_lista_plus: e.plusPos && e.plusPos !== e.pos ? ` (#${e.plusPos} en la Lista+)` : "",
       seccion: SEC_NAME[e.sec] || "", seccion_antes: SEC_NAME[e.secBefore] || "", creador: md(e.d.creator || e.d.publisher || "—"), verificador: md(e.d.verifier || "—")};
     return String(tpl[e.type] || "").replace(/\{(\w+)\}/g, (m, k) => k in vars ? vars[k] : m);
   }
@@ -3118,17 +3120,37 @@ body.is-home aside{display:none}
     const extra = lines.length > 15 ? `\n…y ${lines.length - 15} cambios más.` : "";
     fetch("/api/discord", {method:"POST", headers:{"content-type":"application/json","x-admin-password":password}, body: JSON.stringify({channel:"changelog", text: lines.slice(0, 15).join("\n") + extra})}).catch(() => {});
   }
-  function save(next, opts={}){
-    let clLines = [];
-    if (opts.log && clCfg().on && next.demons !== state.demons){
-      const tpl = clCfg().tpl;
-      clLines = listMoves(state.demons||[], next.demons||[], next).map(e => clLine(e, tpl)).filter(Boolean);
+  // Avisos del changelog para la Lista, la Lista+ y Plataforma
+  function changelogLines(prev, next, opts){
+    const c = clCfg(), out = [];
+    const nextPlus = (next.plus||[]).length ? plusLevels(next) : null;
+    const plusPosOf = id => { if (!nextPlus) return 0; const i = nextPlus.findIndex(d => d.id === id); return i >= 0 ? i + 1 : 0; };
+    if (c.on && opts.log && next.demons !== prev.demons)
+      listMoves(prev.demons||[], next.demons||[], next).forEach(e => out.push({...e, list: "main", plusPos: e.type === "remove" ? 0 : plusPosOf(e.d.id)}));
+    if (c.onPlus && (next.plus !== prev.plus || next.demons !== prev.demons) && ((next.plus||[]).length || (prev.plus||[]).length)){
+      const mainChanged = next.demons !== prev.demons;
+      listMoves(plusLevels(prev), plusLevels(next), next).forEach(e => {
+        // los niveles de la Lista ya se avisan en la Lista; aquí van los unrated y los que solo se corrieron de sección por un unrated
+        if (e.d.unrated || (!mainChanged && (e.type === "secDown" || e.type === "secUp"))) out.push({...e, list: "plus"});
+      });
     }
+    if (c.onPlat && next.plat !== prev.plat)
+      listMoves(prev.plat||[], next.plat||[], {mainSize: Infinity, extSize: Infinity}).forEach(e => out.push({...e, list: "plat"}));
+    return out.map(e => clLine(e, c.tpl)).filter(Boolean);
+  }
+  function save(next, opts={}){
+    const prevState = state;
     if ((next.plus||[]).length && next.demons !== state.demons){
       const alive = new Set(next.demons.map(d => d.id)), old = state.demons;
       const fix = a => { if (!a || alive.has(a)) return a || ""; let i = old.findIndex(d => d.id === a); while (--i >= 0) if (alive.has(old[i].id)) return old[i].id; return ""; };
-      if (next.plus.some(u => u.after && !alive.has(u.after))) next = {...next, plus: next.plus.map(u => ({...u, after: fix(u.after)}))};
+      // los que pierden su nivel de arriba pasan al nivel anterior y quedan debajo de los unrated que ya estaban ahí
+      if (next.plus.some(u => u.after && !alive.has(u.after))){
+        const lost = u => u.after && !alive.has(u.after);
+        next = {...next, plus: [...next.plus.filter(u => !lost(u)), ...next.plus.filter(lost).map(u => ({...u, after: fix(u.after)}))]};
+      }
     }
+    let clLines = [];
+    try { clLines = changelogLines(prevState, next, opts); } catch {}
     if (opts.log){
       const entries = diffChanges(state.demons||[], next.demons||[], next);
       if (entries.length) next = {...next, changelog:[...entries, ...(next.changelog||[])]};
@@ -4205,13 +4227,15 @@ body.is-home aside{display:none}
   function openClDiscord(){
     const c = clCfg();
     const demo = state.demons.length >= 3 ? state.demons : [{name:"Bloodbath",creator:"Riot",verifier:"Riot"},{name:"Tartarus",creator:"Dolphy"},{name:"Acheron",creator:"ryamu"}];
-    const sample = type => clLine({type, d: demo[1] || demo[0], pos: type === "top1" ? 1 : 2, before: type === "down" ? 1 : 5, above: (demo[0]||{}).name, below: (demo[2]||{}).name,
+    const sample = type => clLine({type, list: "main", plusPos: type === "top1" ? 1 : 3, d: demo[1] || demo[0], pos: type === "top1" ? 1 : 2, before: type === "down" ? 1 : 5, above: (demo[0]||{}).name, below: (demo[2]||{}).name,
       sec: type === "secDown" ? "ext" : type === "secUp" ? "main" : "main", secBefore: "main"}, c.tpl);
     modal(`<h3>Changelog en Discord</h3>
       <form id="cdf">
-      <label class="hint" style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="cd_on" ${c.on ? "checked" : ""}> Avisar en Discord cuando cambian los puestos de la Lista</label>
+      <label class="hint" style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="cd_on" ${c.on ? "checked" : ""}> Avisar los cambios de la Lista</label>
+      <label class="hint" style="display:flex;gap:8px;align-items:center;font-weight:600;margin-top:6px"><input type="checkbox" id="cd_onp" ${c.onPlus ? "checked" : ""}> Avisar los cambios de la Lista+ (unrated)</label>
+      <label class="hint" style="display:flex;gap:8px;align-items:center;font-weight:600;margin-top:6px"><input type="checkbox" id="cd_onf" ${c.onPlat ? "checked" : ""}> Avisar los cambios de Plataforma</label>
       <p class="hint">Lo manda el bot si en Cloudflare pusiste <b>DISCORD_CHANGELOG_CHANNEL_ID</b> (la ID del canal). Si no, usa el webhook <b>DISCORD_CHANGELOG_WEBHOOK</b> o el mismo <b>DISCORD_WEBHOOK</b> de los récords.</p>
-      <p class="hint" style="margin-bottom:4px">Puedes usar: <code>{nivel}</code> <code>{puesto}</code> <code>{antes}</code> (puesto anterior) <code>{encima}</code> (el nivel de arriba) <code>{debajo}</code> (el de abajo) <code>{seccion}</code> <code>{seccion_antes}</code> <code>{creador}</code> <code>{verificador}</code>. Con <code>**texto**</code> sale en negrita. Si dejas una frase vacía, ese aviso no se manda.</p>
+      <p class="hint" style="margin-bottom:4px">Puedes usar: <code>{lista}</code> (Lista, Lista+ o lista de Plataforma) <code>{en_lista_plus}</code> (en los cambios de la Lista agrega “(#11 en la Lista+)” cuando el puesto en la Lista+ es distinto) <code>{puesto_plus}</code> <code>{nivel}</code> <code>{puesto}</code> <code>{antes}</code> (puesto anterior) <code>{encima}</code> (el nivel de arriba) <code>{debajo}</code> (el de abajo) <code>{seccion}</code> <code>{seccion_antes}</code> <code>{creador}</code> <code>{verificador}</code>. Con <code>**texto**</code> sale en negrita. Si dejas una frase vacía, ese aviso no se manda.</p>
       ${CL_TYPES.map(([k, label, help]) => `<label class="f" style="margin-top:10px">${label} <span class="hint">${help}</span>
         <textarea data-cl="${k}" rows="2">${esc(c.tpl[k])}</textarea><span class="hint" data-clprev="${k}">Ejemplo: ${esc(sample(k))}</span></label>`).join("")}
       <div class="foot"><span class="status" id="cdStatus"></span><button type="button" class="btn" id="cd_reset">Frases originales</button><button type="button" class="btn" id="cd_test">Enviar prueba</button><button type="button" class="btn" id="cancel">Cancelar</button><button class="btn primary" type="submit">Guardar</button></div></form>`, close => {
@@ -4226,7 +4250,7 @@ body.is-home aside{display:none}
       $("#cd_reset").onclick = () => document.querySelectorAll("[data-cl]").forEach(t => { t.value = CL_DEFAULT[t.dataset.cl]; t.dispatchEvent(new Event("input", {bubbles:true})); });
       $("#cd_test").onclick = async () => {
         $("#cdStatus").textContent = "Enviando…";
-        const tpl = read(), lines = CL_TYPES.map(([k]) => tpl[k] ? clLine({type:k, d: demo[1] || demo[0], pos: k === "top1" ? 1 : 2, before: k === "down" ? 1 : 5, above: (demo[0]||{}).name, below: (demo[2]||{}).name, sec: k === "secDown" ? "ext" : "main", secBefore: "main"}, tpl) : "").filter(Boolean);
+        const tpl = read(), lines = CL_TYPES.map(([k]) => tpl[k] ? clLine({type:k, list:"main", plusPos: k === "top1" ? 1 : 3, d: demo[1] || demo[0], pos: k === "top1" ? 1 : 2, before: k === "down" ? 1 : 5, above: (demo[0]||{}).name, below: (demo[2]||{}).name, sec: k === "secDown" ? "ext" : "main", secBefore: "main"}, tpl) : "").filter(Boolean);
         try {
           const r = await fetch("/api/discord", {method:"POST", headers:{"content-type":"application/json","x-admin-password":password}, body: JSON.stringify({channel:"changelog", text: "🧪 Prueba del changelog:\n" + lines.join("\n")})});
           const d = await r.json().catch(() => ({}));
@@ -4237,7 +4261,7 @@ body.is-home aside{display:none}
         e.preventDefault();
         const tpl = read(), diff = {};
         Object.entries(tpl).forEach(([k, v]) => { if (v !== CL_DEFAULT[k]) diff[k] = v; });
-        save({...state, clDiscord: {on: $("#cd_on").checked, tpl: diff}}); close();
+        save({...state, clDiscord: {on: $("#cd_on").checked, onPlus: $("#cd_onp").checked, onPlat: $("#cd_onf").checked, tpl: diff}}); close();
       });
     });
   }
