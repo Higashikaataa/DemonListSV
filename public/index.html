@@ -200,6 +200,8 @@ aside{display:flex;flex-direction:column;gap:16px;min-width:0}
 .chip{display:inline-block;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
 .chip.ext{background:var(--surface-2);color:var(--warn)}
 .chip.leg{background:var(--surface-2);color:var(--muted)}
+.chip.hmark{background:color-mix(in srgb,var(--hm) 22%,transparent);color:var(--hm);border:1px solid color-mix(in srgb,var(--hm) 55%,transparent)}
+.row.hmarked{box-shadow:inset 3px 0 0 var(--hm)}
 .chip.unr{background:color-mix(in srgb,var(--unrated) 20%,transparent);color:var(--unrated)}
 .chip.plat{background:var(--surface-2);color:var(--accent)}
 .row.unrated{border-color:color-mix(in srgb,var(--unrated) 55%,var(--line));background:color-mix(in srgb,var(--unrated) 7%,var(--surface))}
@@ -466,6 +468,11 @@ body.is-home aside{display:none}
 .ptag .tb i{display:block;height:100%;border-radius:999px;background:var(--tagbar,var(--accent))}
 .ptag .tc{color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;font-size:.8rem}
 .ptags-more{margin-top:8px}
+.chmonth td{background:var(--surface-2);font-family:var(--display);font-weight:700;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:8px;padding-bottom:8px}
+tr.chnew td{background:color-mix(in srgb,#f59e0b 7%,transparent)}
+.chstar{color:#f59e0b;font-size:1rem;margin-left:4px}
+.lvl-link{background:none;border:none;padding:0;font:inherit;font-weight:700;color:var(--title);cursor:pointer;text-align:left}
+.lvl-link:hover{text-decoration:underline}
 .inline-form input{width:110px;background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:8px 10px}
 </style>
 </head>
@@ -489,6 +496,7 @@ body.is-home aside{display:none}
       <button class="tab" role="tab" data-tab="stats" aria-selected="false">Leaderboard</button>
       <button class="tab" role="tab" data-tab="roul" aria-selected="false">Ruleta</button>
       <button class="tab" role="tab" data-tab="fame" aria-selected="false">Salón de la fama</button>
+      <button class="tab" role="tab" data-tab="chrono" aria-selected="false" id="chronoTab" hidden>Cronología</button>
       <button class="tab" role="tab" data-tab="pend" aria-selected="false" id="pendTab" hidden>Pendientes<span class="badge" id="pendBadge" hidden></span></button>
     </nav>
     <div class="topright"><div class="top-links" id="topLinks"></div><div class="acct" id="acct"></div></div>
@@ -982,7 +990,8 @@ body.is-home aside{display:none}
     $("#goSend")?.setAttribute("aria-pressed", String(tab === "send" && !openDemon && !openPlayer));
     renderAccount();
     $("#pendTab").hidden = !editing;
-    if (!editing && tab === "pend") tab = "main";
+    $("#chronoTab").hidden = !editing;
+    if (!editing && (tab === "pend" || tab === "chrono")) tab = "main";
     const pc = pending ? pending.length : 0;
     $("#pendBadge").hidden = !pc; $("#pendBadge").textContent = pc;
     renderChangelog();
@@ -1011,6 +1020,7 @@ body.is-home aside{display:none}
     if (tab === "roul"){ v.innerHTML = roulHTML(); bindRoul(); return; }
     if (tab === "send"){ v.innerHTML = sendHTML(); bindSend(); return; }
     if (tab === "pend"){ v.innerHTML = pendHTML(); bindPend(); return; }
+    if (tab === "chrono"){ v.innerHTML = chronoHTML(); bindChrono(); return; }
     if (tab === "fame"){ v.innerHTML = fameHTML(); bindFame(); return; }
     if (tab === "plus" || tab === "plat"){ v.innerHTML = listHTML(tab); bindList(tab); return; }
     v.innerHTML = listHTML("main");
@@ -1047,10 +1057,10 @@ body.is-home aside{display:none}
           ${ctx !== "plus" ? `<button class="ibtn" data-act="up" data-ctx="${ctx}" data-id="${d.id}" ${pos===1?"disabled":""} aria-label="Subir">▲</button>
           <button class="ibtn" data-act="down" data-ctx="${ctx}" data-id="${d.id}" ${pos===src.length?"disabled":""} aria-label="Bajar">▼</button>` : ""}
           <button class="ibtn" data-act="edit" data-ctx="${ctx}" data-id="${d.id}">Editar</button></div>` : ptsHTML;
-      html += `<div class="row${d.art ? " has-art" : ""}${d.unrated ? " unrated" : ""}"${rowArt(d)} role="button" tabindex="0" data-open="${d.id}">
+      html += `<div class="row${d.art ? " has-art" : ""}${d.unrated ? " unrated" : ""}${d.hardest ? " hmarked" : ""}"${rowArt(d)}${d.hardest ? ` data-hm style="--hm:${esc(hmColor(d))}"` : ""} role="button" tabindex="0" data-open="${d.id}">
         <div class="thumbcol">${thumbHTML(d,pos)}${tagsHTML(d, true)}</div>
         <div class="row-main">
-          <div class="row-title"><span class="pos${pc}">#${pos}</span><span class="name">${esc(d.name)}</span>${d.unrated ? `<span class="chip unr rtag">Unrated</span>` : ""}</div>
+          <div class="row-title"><span class="pos${pc}">#${pos}</span><span class="name">${esc(d.name)}</span>${d.unrated ? `<span class="chip unr rtag">Unrated</span>` : ""}${hardestChip(d, "rtag")}</div>
           <div class="meta">publicado por ${esc(d.publisher || d.creator || "—")}${d.verifier ? " · verificado por "+esc(d.verifier) : ""}</div>
         </div>
         ${tools}
@@ -1126,12 +1136,12 @@ body.is-home aside{display:none}
     if (!f){ openDemon = null; return listHTML(tab === "plus" || tab === "plat" ? tab : "main"); }
     const d = f.d, pos = f.pos, ctx = f.ctx, sec = section(pos);
     const secChip = sec==="main" ? `<span class="chip">Principal</span>` : sec==="ext" ? `<span class="chip ext">Extendida</span>` : `<span class="chip leg">Legacy</span>`;
-    const chip = ctx === "plat" ? `<span class="chip plat">Plataforma</span>` : ctx === "plus" ? `<span class="chip unr">Unrated · Lista+</span>${secChip}` : secChip;
+    const chip = (ctx === "plat" ? `<span class="chip plat">Plataforma</span>` : ctx === "plus" ? `<span class="chip unr">Unrated · Lista+</span>${secChip}` : secChip) + hardestChip(d, "");
     const recs = (d.records||[]).slice(); // en el orden que pongan los moderadores
     const video = ytLink(d.video), ts = thumbSrc(d), req = ctx === "plat" ? 100 : reqFor(d,pos);
     const ptsTop = ctxPoints(ctx, pos);
     const progOk = ctx !== "plat" && ptsTop && pos <= state.mainSize && req < 100;
-    const backTo = tab === "plus" ? "Lista+" : tab === "plat" ? "Plataforma" : "la lista";
+    const backTo = tab === "plus" ? "Lista+" : tab === "plat" ? "Plataforma" : tab === "chrono" ? "la cronología" : "la lista";
     let html = `<button class="back" id="back">← Volver a ${backTo}</button>
     ${stageOpen(d)}
     <div class="detail-hero">
@@ -1610,7 +1620,7 @@ body.is-home aside{display:none}
       html += `<div class="row${d.art ? " has-art" : ""}${d.unrated ? " unrated" : ""}"${rowArt(d)} role="button" tabindex="0" data-ropen="${d.id}">
         <div class="thumbcol">${thumbHTML(d,pos)}${tagsHTML(d, true)}</div>
         <div class="row-main">
-          <div class="row-title"><span class="pos${pc}">#${pos}</span><span class="name">${esc(d.name)}</span>${d.unrated ? `<span class="chip unr rtag">Unrated</span>` : ""}</div>
+          <div class="row-title"><span class="pos${pc}">#${pos}</span><span class="name">${esc(d.name)}</span>${d.unrated ? `<span class="chip unr rtag">Unrated</span>` : ""}${hardestChip(d, "rtag")}</div>
           <div class="meta">${b ? "mejor run de " + esc(b.player) + " · " : ""}${(d.records||[]).length} ${(d.records||[]).length===1?"run":"runs"}${d.publisher||d.creator ? " · publicado por " + esc(d.publisher||d.creator) : ""}</div>
           ${b ? `<div style="margin-top:6px">${runBar(b).replace('class="bar seg"','class="bar seg" style="margin-left:0;width:140px;max-width:100%"')}</div>` : ""}
         </div>
@@ -4314,6 +4324,120 @@ body.is-home aside{display:none}
     });
   }
 
+
+  // ---------- marcas de "hardest" (se ven en la lista) ----------
+  const HM_DEFAULT = {label: "Hardest del país", color: "#f59e0b"};
+  const hmDefaults = () => ({...HM_DEFAULT, ...(state.hardestDefault || {})});
+  const hmColor = d => /^#[0-9a-f]{6}$/i.test((d.hardest||{}).color || "") ? d.hardest.color : hmDefaults().color;
+  function hardestChip(d, cls){
+    if (!d || !d.hardest) return "";
+    const h = d.hardest, label = h.label || hmDefaults().label;
+    return `<span class="chip hmark ${cls}" style="--hm:${esc(hmColor(d))}" title="${esc(h.note || label)}">${esc(label)}</span>`;
+  }
+
+  // ---------- cronología de completaciones (solo moderadores) ----------
+  let chronoList = "all", chronoYear = "", chronoQ = "", chronoAsc = false;
+  function chronoEntries(){
+    const out = [];
+    const add = (ctx, arr) => arr.forEach((x, i) => {
+      const d = x.d || x, pos = x.pos || i + 1;
+      if ((d.verifier||"").trim()) out.push({d, ctx, pos, player: d.verifier.trim(), date: d.verDate || "", device: d.verDevice, video: d.video, kind: "Verificación"});
+      (d.records||[]).forEach(r => { if ((r.player||"").trim() && +r.progress >= 100) out.push({d, ctx, pos, player: r.player.trim(), date: r.date || "", device: r.device, video: r.video, kind: "Récord"}); });
+    });
+    if (chronoList === "all" || chronoList === "main") add("main", state.demons);
+    if (chronoList === "all" || chronoList === "plus") add("plus", plusLevels().map((d, i) => ({d, pos: i + 1})).filter(x => x.d.unrated));
+    if (chronoList === "all" || chronoList === "plat") add("plat", state.plat || []);
+    // Puesto para comparar dificultad: Lista y unrated juntos con el puesto de la Lista+; plataforma aparte
+    const plusPos = new Map(plusLevels().map((d, i) => [d.id, i + 1]));
+    out.forEach(e => { e.fam = e.ctx === "plat" ? "plat" : "demon"; e.cmp = e.ctx === "plat" ? e.pos : (chronoList === "main" ? e.pos : plusPos.get(e.d.id) || e.pos); });
+    // ¿Fue el nivel más difícil completado en el país hasta ese día?
+    const best = {demon: Infinity, plat: Infinity};
+    out.filter(e => e.date).sort((a,b) => a.date.localeCompare(b.date) || a.cmp - b.cmp).forEach(e => { if (e.cmp < best[e.fam]){ best[e.fam] = e.cmp; e.newHardest = true; } });
+    return out;
+  }
+  function chronoHTML(){
+    if (!editing) return listHTML("main");
+    const all = chronoEntries(), q = chronoQ.trim().toLowerCase();
+    const years = [...new Set(all.filter(e => e.date).map(e => e.date.slice(0,4)))].sort().reverse();
+    let rows = all.filter(e => (!chronoYear || (chronoYear === "none" ? !e.date : e.date.startsWith(chronoYear))) && (!q || (e.d.name + " " + e.player).toLowerCase().includes(q)));
+    rows.sort((a,b) => (!a.date) - (!b.date) || (chronoAsc ? 1 : -1) * (a.date || "").localeCompare(b.date || "") || a.cmp - b.cmp);
+    const missing = all.filter(e => !e.date).length;
+    let html = `<div class="section-head"><h2>Cronología</h2><span class="count">${all.length} completaciones · solo la ven los moderadores</span>
+      <span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="chFill">Buscar fechas que faltan${missing ? ` (${missing})` : ""}</button><button class="btn" id="chDef">Marca de hardest</button></span></div>
+      <p class="hint" style="margin:-6px 0 12px">Todas las verificaciones y récords al 100% ordenados por la fecha del video. ★ = el nivel más difícil completado en el país hasta ese día (según los puestos actuales). Con “Marcar hardest” el nivel lleva una etiqueta que sí se ve en la lista.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+        <div class="seg" role="group" aria-label="Lista" style="margin:0">${[["all","Todas"],["main","Lista"],["plus","Lista+"],["plat","Plataforma"]].map(([k,l]) => `<button type="button" data-chl="${k}" aria-pressed="${chronoList===k}">${l}</button>`).join("")}</div>
+        <select id="chYear" aria-label="Año" style="width:auto"><option value="">Todos los años</option>${years.map(y => `<option value="${y}" ${chronoYear===y?"selected":""}>${y}</option>`).join("")}<option value="none" ${chronoYear==="none"?"selected":""}>Sin fecha</option></select>
+        <button type="button" class="btn" id="chOrder">${chronoAsc ? "Más antiguas primero" : "Más recientes primero"}</button>
+        <input class="search" id="chQ" type="search" placeholder="Buscar nivel o jugador" value="${esc(chronoQ)}" aria-label="Buscar" style="margin:0">
+      </div>`;
+    if (!rows.length) return html + `<div class="empty"><strong>Nada que mostrar</strong>Prueba con otro filtro.</div>`;
+    html += `<div class="tablebox"><table><thead><tr><th>Fecha</th><th>Nivel</th><th>Jugador</th><th>Tipo</th><th></th></tr></thead><tbody>`;
+    let lastMonth = null;
+    for (const e of rows){
+      const m = e.date ? e.date.slice(0,7) : "none";
+      if (m !== lastMonth){
+        const label = m === "none" ? "Sin fecha" : (() => { const [y, mo] = m.split("-"); return ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"][+mo-1] + " " + y; })();
+        html += `<tr class="chmonth"><td colspan="5">${label}</td></tr>`; lastMonth = m;
+      }
+      const lst = e.ctx === "plat" ? `<span class="chip plat">Plataforma</span>` : e.ctx === "plus" ? `<span class="chip unr">Unrated</span>` : "";
+      html += `<tr${e.newHardest ? ` class="chnew"` : ""}>
+        <td class="num" style="white-space:nowrap">${e.date ? fmtDate(e.date) : `<span class="hint">—</span>`}</td>
+        <td><button type="button" class="lvl-link" data-chopen="${esc(e.d.id)}">#${e.pos} ${esc(e.d.name)}</button> ${lst}${hardestChip(e.d, "")}${e.newHardest ? ` <span class="chstar" title="El más difícil completado en el país hasta ese día">★</span>` : ""}</td>
+        <td>${plink(e.player)}${devIcon(e.device)}</td>
+        <td><span class="hint">${e.kind}</span>${e.video ? ` <a href="${esc(e.video)}" target="_blank" rel="noopener" class="hint">video ↗</a>` : ""}</td>
+        <td style="text-align:right"><button type="button" class="ibtn" data-chmark="${esc(e.d.id)}">${e.d.hardest ? "Editar marca" : "Marcar hardest"}</button></td></tr>`;
+    }
+    return html + `</tbody></table></div>`;
+  }
+  function bindChrono(){
+    bindPlayerLinks();
+    document.querySelectorAll("[data-chl]").forEach(b => b.onclick = () => { chronoList = b.dataset.chl; render(); });
+    $("#chYear")?.addEventListener("change", e => { chronoYear = e.target.value; render(); });
+    $("#chOrder")?.addEventListener("click", () => { chronoAsc = !chronoAsc; render(); });
+    $("#chQ")?.addEventListener("input", e => { chronoQ = e.target.value; const pos = e.target.selectionStart; render(); const i = $("#chQ"); if (i){ i.focus(); i.setSelectionRange(pos, pos); } });
+    $("#chFill")?.addEventListener("click", openFillDates);
+    $("#chDef")?.addEventListener("click", openHardestDefaults);
+    document.querySelectorAll("[data-chopen]").forEach(b => b.onclick = () => { openDemon = b.dataset.chopen; render(); window.scrollTo({top:0}); });
+    document.querySelectorAll("[data-chmark]").forEach(b => b.onclick = () => openHardestMark(b.dataset.chmark));
+  }
+  function openHardestMark(id){
+    const f = findLevel(id); if (!f) return;
+    const d = f.d, h = d.hardest || {}, def = hmDefaults();
+    modal(`<h3>Marca de hardest · ${esc(d.name)}</h3>
+      <p class="hint" style="margin-top:0">La etiqueta sale junto al nombre del nivel en la lista y en su página. Si dejas el texto o el color vacíos, se usa la marca por defecto.</p>
+      <form id="hmf"><div class="grid2">
+        <label class="f">Texto de la etiqueta<input id="hm_l" maxlength="40" value="${esc(h.label || "")}" placeholder="${esc(def.label)}"></label>
+        <label class="f">Color<span style="display:flex;gap:8px;align-items:center"><input type="color" id="hm_c" value="${esc(h.color || def.color)}" style="width:56px;height:34px;padding:2px">
+          <label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="hm_cd" ${h.color ? "" : "checked"}> Por defecto</label></span></label>
+      </div>
+      <label class="f" style="margin-top:10px">Nota <span class="hint">opcional, sale al pasar el mouse (ej. “Hardest del país de 2019 a 2021”)</span><input id="hm_n" maxlength="140" value="${esc(h.note || "")}"></label>
+      <p style="margin:12px 0 0">Vista previa: <span id="hm_prev"></span></p>
+      <div class="foot">${d.hardest ? `<button type="button" class="btn danger" id="hm_del">Quitar marca</button>` : ""}<button type="button" class="btn" id="cancel">Cancelar</button><button class="btn primary" type="submit">Guardar</button></div></form>`, close => {
+      $("#cancel").onclick = close;
+      const read = () => { const o = {}; const l = $("#hm_l").value.trim(), n = $("#hm_n").value.trim(); if (l) o.label = l; if (!$("#hm_cd").checked) o.color = $("#hm_c").value; if (n) o.note = n; return o; };
+      const prev = () => { $("#hm_prev").innerHTML = hardestChip({hardest: read()}, ""); };
+      $("#hm_c").addEventListener("input", () => { $("#hm_cd").checked = false; prev(); });
+      $("#hmf").addEventListener("input", prev); prev();
+      const put = val => save(mapLevel(state, id, x => { const y = {...x}; if (val) y.hardest = val; else delete y.hardest; return y; }));
+      $("#hm_del")?.addEventListener("click", () => { put(null); close(); });
+      $("#hmf").addEventListener("submit", e => { e.preventDefault(); put(read()); close(); });
+    });
+  }
+  function openHardestDefaults(){
+    const def = hmDefaults();
+    modal(`<h3>Marca de hardest por defecto</h3>
+      <p class="hint" style="margin-top:0">Es la etiqueta que llevan los niveles marcados que no tienen un texto o color propio.</p>
+      <form id="hdf"><div class="grid2">
+        <label class="f">Texto<input id="hd_l" maxlength="40" value="${esc(def.label)}"></label>
+        <label class="f">Color<input type="color" id="hd_c" value="${esc(def.color)}" style="width:56px;height:34px;padding:2px"></label>
+      </div>
+      <div class="foot"><button type="button" class="btn" id="cancel">Cancelar</button><button class="btn primary" type="submit">Guardar</button></div></form>`, close => {
+      $("#cancel").onclick = close;
+      $("#hdf").addEventListener("submit", e => { e.preventDefault(); save({...state, hardestDefault: {label: $("#hd_l").value.trim() || HM_DEFAULT.label, color: $("#hd_c").value}}); close(); });
+    });
+  }
+
   // ---------- eventos ----------
   $("#tabs").addEventListener("click", e => {
     const t = e.target.closest(".tab"); if (!t) return;
@@ -4357,7 +4481,7 @@ body.is-home aside{display:none}
 
   // ---------- botón "atrás" del navegador ----------
   // Cada vista tiene su dirección (#/leaderboard, #/nivel/…), así el navegador puede volver atrás.
-  const TAB_SLUG = {home:"inicio", main:"lista", plus:"lista-plus", plat:"plataforma", fame:"salon-de-la-fama", up:"futuros", runs:"hardest-runs", packs:"packs", live:"en-vivo", stats:"leaderboard", roul:"ruleta", send:"subir-record", pend:"pendientes"};
+  const TAB_SLUG = {home:"inicio", main:"lista", plus:"lista-plus", plat:"plataforma", fame:"salon-de-la-fama", up:"futuros", runs:"hardest-runs", packs:"packs", live:"en-vivo", stats:"leaderboard", roul:"ruleta", send:"subir-record", pend:"pendientes", chrono:"cronologia"};
   const SLUG_TAB = {...Object.fromEntries(Object.entries(TAB_SLUG).map(([k,v]) => [v,k])), principal:"main", extendida:"main", legacy:"main"};
   let restoring = false;
   function viewHash(){
