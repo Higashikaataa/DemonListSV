@@ -52,6 +52,8 @@
 }
 
 .top-menu__nav {
+    --dropdown-overlap: calc(2 * var(--pixel));
+    --dropdown-font: var(--menu-font);
     grid-area: options;
     display: flex;
     align-items: center;
