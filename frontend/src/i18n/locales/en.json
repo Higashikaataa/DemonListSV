@@ -1,6 +1,9 @@
 {
     "menu": {
         "label": "Main",
+        "open": "Open menu",
+        "close": "Close menu",
+        "slide": "Swipe right or tap to close the menu",
         "list": "List",
         "leaderboard": "Leaderboard",
         "creations": "Creations",

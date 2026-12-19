@@ -1,0 +1,316 @@
+.mobile-menu {
+    --pixel-button-unit: 1px;
+    --menu-inset: max(8px, env(safe-area-inset-right));
+    --menu-top: max(6px, env(safe-area-inset-top));
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    justify-self: end;
+    padding: var(--menu-top) var(--menu-inset) 0 0;
+}
+
+.mobile-menu__icon {
+    --pixel-button-min-width: 76px;
+    --pixel-button-padding: 0;
+    width: 76px;
+    line-height: 0;
+}
+
+html:has(.mobile-menu__dialog[open]) {
+    overflow: hidden;
+}
+
+.mobile-menu__dialog {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: clip;
+    overscroll-behavior: none;
+    background: transparent;
+    color: var(--dsv-blanco);
+}
+
+.mobile-menu__dialog::backdrop {
+    background: var(--dsv-menu-shadow);
+    opacity: 0.72;
+}
+
+.mobile-menu__sheet {
+    position: relative;
+    margin-left: auto;
+    width: min(360px, 100% - 80px - env(safe-area-inset-left));
+    height: 100%;
+    background: var(--dsv-menu);
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+}
+
+/* Cubre el espacio a la derecha sin estirar el sprite ni el contenido */
+.mobile-menu__sheet::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 calc(100% - 1px);
+    width: calc(var(--drag-limit) + 1px);
+    background: inherit;
+    pointer-events: none;
+}
+
+/* El borde inferior del menu gira hacia la izquierda sin estirar los pixeles */
+.mobile-menu__sheet::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vh;
+    width: 100dvh;
+    height: 24px;
+    transform-origin: top left;
+    transform: rotate(90deg);
+    background: url('../sprites/menu.png') center bottom / 24px 72px repeat-x;
+    image-rendering: pixelated;
+    cursor: grab;
+    touch-action: pan-y pinch-zoom;
+}
+
+.mobile-menu__sheet[data-dragging]::before {
+    cursor: grabbing;
+}
+
+.mobile-menu__icon.mobile-menu__handle {
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    transform: translateY(-50%);
+}
+
+.mobile-menu__content {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: 100%;
+    padding: var(--menu-top) var(--menu-inset)
+        max(16px, env(safe-area-inset-bottom)) 8px;
+}
+
+.mobile-menu__heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+}
+
+.mobile-menu__brand {
+    margin: 0;
+    padding-left: 4px;
+    font: 400 clamp(29px, 9vw, 42px) / 1 var(--dsv-font-interface);
+    overflow-wrap: anywhere;
+}
+
+.mobile-menu__profile {
+    align-self: center;
+    flex-shrink: 0;
+    margin-top: 12px;
+}
+
+.mobile-menu__nav {
+    --menu-fade: clamp(16px, 3.5dvh, 24px);
+    --pixel-button-font: 400 clamp(24px, 7.1vw, 28px) / 1
+        var(--dsv-font-interface);
+    --options-font: 400 clamp(23px, 6.5vw, 26px) / 1 var(--dsv-font-interface);
+    --options-inline-padding: 24px;
+    --options-background: var(--dsv-menu);
+    --options-surface: var(--dsv-noche);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: clamp(4px, 4dvh - 22px, 14px);
+    /* Reserva sitio para el grupo mas largo sin mover el inicio al abrirlo */
+    padding: max(8px, 50dvh - 338px) 8px var(--menu-fade);
+    overflow-y: auto;
+    overflow-anchor: none;
+    overscroll-behavior: contain;
+    touch-action: pan-y pinch-zoom;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: var(--dsv-rey) transparent;
+    scroll-padding-block: 8px var(--menu-fade);
+    /* El fondo del panel aparece antes de llegar a la zona del perfil */
+    mask-image: linear-gradient(to top, transparent, #000 var(--menu-fade));
+}
+
+.mobile-menu__nav > * {
+    flex-shrink: 0;
+}
+
+.mobile-menu__button {
+    --pixel-button-padding: 18px 28px;
+    --pixel-button-opacity: 0.55;
+    width: 100%;
+}
+
+.mobile-menu__button:is(
+    [aria-current],
+    [aria-expanded='true'],
+    :active,
+    :focus-visible
+) {
+    --pixel-button-opacity: var(--menu-intermediate-opacity);
+    --pixel-button-text-shadow: var(--dsv-shadow-text);
+}
+
+.mobile-menu__button[aria-current] {
+    --pixel-button-opacity: 1;
+}
+
+.mobile-menu__button[aria-expanded] {
+    --chevron-size: 22px;
+    --pixel-button-padding: 18px;
+    justify-items: stretch;
+}
+
+.mobile-menu__label {
+    display: grid;
+    grid-template-columns: var(--chevron-size) minmax(0, 1fr) var(
+            --chevron-size
+        );
+    align-items: center;
+    column-gap: 2px;
+}
+
+/* Compensa el ancho del chevron para centrar el texto en el boton */
+.mobile-menu__label::before {
+    content: '';
+}
+
+.mobile-menu__chevron {
+    width: var(--chevron-size);
+    height: var(--chevron-size);
+}
+
+.mobile-menu__button[aria-expanded='true'] .mobile-menu__chevron {
+    transform: rotate(180deg);
+}
+
+@media (max-width: 319px) {
+    .mobile-menu__button[aria-expanded] {
+        --chevron-size: 16px;
+        --pixel-button-padding: 18px 12px;
+    }
+}
+
+@media (max-height: 420px) {
+    .mobile-menu__content {
+        padding-bottom: max(6px, env(safe-area-inset-bottom));
+    }
+
+    .mobile-menu__profile {
+        width: 32px;
+        height: 32px;
+        margin-top: 4px;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Al cambiar de grupo, ambos paneles intercambian espacio al mismo ritmo */
+    .mobile-menu__nav:has([aria-expanded='true']) {
+        --accordion-collapse-motion: var(--dsv-panel-open-duration)
+            var(--dsv-panel-open-easing);
+    }
+
+    .mobile-menu__dialog::backdrop {
+        animation: menu-dim var(--dsv-panel-open-duration)
+            var(--dsv-panel-open-easing);
+    }
+
+    .mobile-menu__dialog[data-closing='true']::backdrop {
+        animation: menu-clear var(--dsv-panel-close-duration)
+            var(--dsv-panel-close-easing) forwards;
+    }
+
+    .mobile-menu__sheet {
+        animation: menu-enter var(--dsv-panel-open-duration)
+            var(--dsv-panel-open-easing);
+    }
+
+    .mobile-menu__handle {
+        --pixel-button-scale-transition: scale 160ms ease-out;
+    }
+
+    .mobile-menu__sheet[data-resisting] .mobile-menu__handle {
+        --pixel-button-scale: 0.92 1.03;
+        --pixel-button-scale-transition: scale 90ms ease-out;
+    }
+
+    .mobile-menu__handle svg {
+        animation: menu-hint var(--dsv-panel-open-duration)
+            var(--dsv-panel-open-easing) var(--dsv-panel-open-duration) 2
+            alternate;
+    }
+
+    .mobile-menu__button,
+    .mobile-menu__chevron {
+        --pixel-button-text-transition: var(--dsv-shadow-transition);
+        transition: var(--dsv-hover-transition);
+    }
+
+    .mobile-menu__button:is([aria-expanded='true'], :focus-visible) {
+        transform: var(--dsv-hover-transform);
+    }
+}
+
+.mobile-menu__dialog[data-closing='true'] .mobile-menu__sheet {
+    pointer-events: none;
+    animation: menu-exit var(--dsv-panel-close-duration)
+        var(--dsv-panel-close-easing) forwards;
+}
+
+@keyframes menu-enter {
+    from {
+        transform: translateX(calc(100% + 80px));
+    }
+}
+
+@keyframes menu-hint {
+    to {
+        transform: translateX(4px);
+    }
+}
+
+@keyframes menu-exit {
+    from {
+        transform: translateX(var(--exit-x));
+    }
+    to {
+        transform: translateX(calc(100% + 80px));
+    }
+}
+
+@keyframes menu-dim {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes menu-clear {
+    to {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .mobile-menu__button {
+        --pixel-button-opacity: 1;
+        --menu-intermediate-opacity: 1;
+    }
+
+    .mobile-menu__button[aria-current] {
+        text-decoration: underline;
+    }
+}

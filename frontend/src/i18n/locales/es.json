@@ -1,6 +1,9 @@
 {
     "menu": {
         "label": "Principal",
+        "open": "Abrir menú",
+        "close": "Cerrar menú",
+        "slide": "Desliza hacia la derecha o pulsa para cerrar el menú",
         "list": "Lista",
         "leaderboard": "Leaderboard",
         "creations": "Creaciones",

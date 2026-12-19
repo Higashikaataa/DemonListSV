@@ -1,19 +1,31 @@
-import { useRef } from 'react';
-import { NavLink, useMatch } from 'react-router-dom';
+import { useRef, useSyncExternalStore } from 'react';
+import { NavLink } from 'react-router-dom';
 import UserCircle from '@boxicons/react/UserCircle';
 import { useTranslation } from 'react-i18next';
 import { PixelButton } from '../../shared/ui/PixelButton/PixelButton.jsx';
 import { Dropdown } from '../../shared/ui/Dropdown/Dropdown.jsx';
 import { useDropdown } from '../../shared/ui/Dropdown/useDropdown.js';
+import { MobileMenu } from './MobileMenu/MobileMenu.jsx';
+import { useMenuSections } from './useMenuSections.js';
 import './TopMenu.css';
 
-function MenuSection({ section, dropdown, anchorRef }) {
-    const { t } = useTranslation();
-    const { id, path, items, shape } = section;
-    const selected = useMatch({ path, end: false });
-    const label = t(`menu.${id}`);
+const compactMenu = window.matchMedia(
+    '(max-width: 960px), (orientation: portrait) and (max-width: 1280px), (pointer: coarse) and (max-height: 540px)',
+);
 
-    if (!items) {
+function subscribe(listener) {
+    compactMenu.addEventListener('change', listener);
+    return () => compactMenu.removeEventListener('change', listener);
+}
+
+function isCompact() {
+    return compactMenu.matches;
+}
+
+function MenuSection({ section, dropdown, anchorRef }) {
+    const { id, path, options, shape, selected, label } = section;
+
+    if (!options) {
         return (
             <PixelButton
                 className="top-menu__button"
@@ -31,13 +43,7 @@ function MenuSection({ section, dropdown, anchorRef }) {
             variant="attached"
             anchorRef={anchorRef}
             controls={dropdown.bind(id)}
-            options={items.map((item) => ({
-                id: item.id,
-                as: NavLink,
-                label: t(`menu.${item.id}`),
-                to: item.path,
-                onClick: dropdown.close,
-            }))}
+            options={options}
             renderTrigger={(props) => (
                 <PixelButton
                     {...props}
@@ -52,16 +58,17 @@ function MenuSection({ section, dropdown, anchorRef }) {
     );
 }
 
-export function TopMenu({ sections }) {
+function DesktopMenu({ sections }) {
     const headerRef = useRef(null);
     const { t } = useTranslation();
     const dropdown = useDropdown();
+    const entries = useMenuSections(sections, dropdown.close);
 
     return (
         <header ref={headerRef} className="top-menu">
             <h1 className="top-menu__brand">DemonListSV</h1>
             <nav className="top-menu__nav" aria-label={t('menu.label')}>
-                {sections.map((section) => (
+                {entries.map((section) => (
                     <MenuSection
                         key={section.id}
                         section={section}
@@ -78,5 +85,14 @@ export function TopMenu({ sections }) {
                 height={40}
             />
         </header>
+    );
+}
+
+export function TopMenu({ sections }) {
+    const compact = useSyncExternalStore(subscribe, isCompact);
+    return compact ? (
+        <MobileMenu sections={sections} />
+    ) : (
+        <DesktopMenu sections={sections} />
     );
 }

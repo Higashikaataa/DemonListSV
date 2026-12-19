@@ -1,8 +1,14 @@
+.top-menu,
+.mobile-menu {
+    --menu-inactive-opacity: 0.45;
+    --menu-intermediate-opacity: calc((1 + var(--menu-inactive-opacity)) / 2);
+}
+
 .top-menu {
+    --menu-shadow-height: 24px;
     --pixel: 3px;
     --border-height: calc(8 * var(--pixel));
     --menu-font: 400 28px/1 var(--dsv-font-interface);
-    --menu-inactive-opacity: 0.45;
     position: sticky;
     top: 0;
     z-index: 1;
@@ -13,6 +19,7 @@
         );
     grid-template-areas: 'brand options profile';
     align-items: center;
+    margin-block-end: var(--menu-shadow-height);
     padding: 8px 2vw calc(8px + var(--border-height));
     min-height: calc(24 * var(--pixel));
     box-sizing: border-box;
@@ -80,12 +87,12 @@
 }
 
 .top-menu__button:not([aria-current], :disabled):focus-visible {
-    --pixel-button-opacity: calc((1 + var(--menu-inactive-opacity)) / 2);
+    --pixel-button-opacity: var(--menu-intermediate-opacity);
 }
 
 @media (hover: hover) {
     .top-menu__button:not([aria-current], :disabled):hover {
-        --pixel-button-opacity: calc((1 + var(--menu-inactive-opacity)) / 2);
+        --pixel-button-opacity: var(--menu-intermediate-opacity);
     }
 }
 
@@ -104,7 +111,7 @@
 }
 
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-    .top-menu__nav {
+    .top-menu {
         --menu-inactive-opacity: 1;
     }
     .top-menu__button[aria-current] {
@@ -118,7 +125,13 @@
     justify-self: end;
 }
 
-@media (max-width: 1280px) {
+@media (max-width: 1439px) {
+    .top-menu__button {
+        --pixel-button-padding: 25px 29px;
+    }
+}
+
+@media (max-width: 1360px) {
     .top-menu {
         grid-template-columns: 1fr auto;
         grid-template-areas:
