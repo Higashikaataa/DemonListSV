@@ -1,0 +1,14 @@
+{
+    "menu": {
+        "label": "Principal",
+        "list": "Lista",
+        "leaderboard": "Leaderboard",
+        "creations": "Creaciones",
+        "hallOfFame": "Salón de la Fama",
+        "activities": "Actividades",
+        "profile": "Perfil"
+    },
+    "language": {
+        "switch": "Cambiar a inglés"
+    }
+}

@@ -1,0 +1,58 @@
+.top-menu {
+    --pixel: 3px;
+    --border-height: calc(8 * var(--pixel));
+    display: grid;
+    grid-template-columns: minmax(200px, 1fr) minmax(0, max-content) minmax(
+            200px,
+            1fr
+        );
+    grid-template-areas: 'brand options profile';
+    align-items: center;
+    padding: 8px 2vw calc(8px + var(--border-height));
+    min-height: calc(24 * var(--pixel));
+    box-sizing: border-box;
+    /* El fondo liso se extiende si los botones ocupan varias filas */
+    background:
+        url('./menu.png') center bottom / calc(8 * var(--pixel))
+            calc(24 * var(--pixel)) repeat-x,
+        linear-gradient(
+            #0b2351 calc(100% - var(--border-height)),
+            transparent 0
+        );
+    image-rendering: pixelated;
+}
+
+.top-menu__brand {
+    grid-area: brand;
+    margin: 0;
+    font:
+        400 clamp(20px, 2vw, 26px) DSVPixel,
+        monospace;
+}
+
+.top-menu .dsv-menu {
+    grid-area: options;
+    background: transparent;
+    padding: 0;
+    gap: 8px;
+}
+
+.top-menu .dsv-menu > .dsv {
+    --u: 1px;
+}
+
+.top-menu__profile {
+    grid-area: profile;
+    justify-self: end;
+}
+
+@media (max-width: 1280px) {
+    .top-menu {
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+            'brand profile'
+            'options options';
+        row-gap: 8px;
+        padding-inline: 16px;
+    }
+}

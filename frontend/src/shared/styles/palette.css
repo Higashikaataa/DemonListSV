@@ -1,0 +1,16 @@
+:root {
+    --dsv-noche: #061632;
+    --dsv-rey: #123f9c;
+    --dsv-blanco: #ffffff;
+    --dsv-acento: #ffca38;
+    --dsv-zafiro: #0e60e4;
+    --dsv-rubi: #ca2237;
+    --dsv-esmeralda: #007a57;
+    --dsv-pizarra: #50698d;
+
+    /* Compatibilidad con la guia inicial */
+    --dsv-celeste: var(--dsv-zafiro);
+    --dsv-rojo: var(--dsv-rubi);
+    --dsv-verde: var(--dsv-esmeralda);
+    --dsv-negro: var(--dsv-pizarra);
+}

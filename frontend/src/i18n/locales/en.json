@@ -1,0 +1,14 @@
+{
+    "menu": {
+        "label": "Main",
+        "list": "List",
+        "leaderboard": "Leaderboard",
+        "creations": "Creations",
+        "hallOfFame": "Hall of Fame",
+        "activities": "Activities",
+        "profile": "Profile"
+    },
+    "language": {
+        "switch": "Switch to Spanish"
+    }
+}
