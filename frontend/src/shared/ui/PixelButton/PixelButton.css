@@ -1,11 +1,5 @@
-@font-face {
-    font-family: DSVPixel;
-    src: url('DSVPixel.ttf') format('truetype');
-    font-display: swap;
-    font-weight: 400;
-}
 .dsv {
-    --u: 2px;
+    --u: var(--pixel-button-unit, 2px);
     position: relative;
     isolation: isolate;
     display: inline-grid;
@@ -18,16 +12,18 @@
     padding: calc(25 * var(--u)) calc(37 * var(--u));
     border: none;
     background: transparent;
-    color: var(--dsv-blanco, #fff);
-    font:
-        400 calc(16 * var(--u))/1 DSVPixel,
-        monospace;
+    color: var(--dsv-blanco);
+    font: var(
+        --pixel-button-font,
+        400 calc(16 * var(--u))/1 var(--dsv-font-pixel)
+    );
     font-synthesis: none;
     text-align: center;
     text-shadow: none;
     overflow-wrap: anywhere;
     vertical-align: middle;
     appearance: none;
+    text-decoration: none;
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
@@ -40,24 +36,26 @@
     height: 100%;
     pointer-events: none;
     image-rendering: pixelated;
-    filter: drop-shadow(4px 4px 0 #000);
+    opacity: var(--pixel-button-opacity, 1);
+    filter: drop-shadow(var(--dsv-shadow-pixel));
 }
 .dsv__texto {
+    text-shadow: var(--pixel-button-text-shadow, none);
     min-width: 0;
     max-width: 100%;
 }
 .dsv-panel {
-    background-color: var(--dsv-noche, #061632);
-    color: var(--dsv-blanco, #fff);
+    background-color: var(--dsv-noche);
+    color: var(--dsv-blanco);
     padding: 12px;
 }
 .dsv-panel[data-claro] {
-    background-color: var(--dsv-blanco, #fff);
-    color: var(--dsv-noche, #061632);
-    --dsv-foco: var(--dsv-rey, #123f9c);
+    background-color: var(--dsv-blanco);
+    color: var(--dsv-noche);
+    --dsv-foco: var(--dsv-rey);
 }
 .dsv:focus-visible {
-    outline: 3px solid var(--dsv-foco, var(--dsv-acento, #ffca38));
+    outline: 3px solid var(--dsv-foco, var(--dsv-acento));
     outline-offset: 3px;
 }
 .dsv:disabled {
@@ -66,50 +64,14 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .dsv:enabled:active > :is(.dsv__marco, .dsv__texto) {
+    .dsv__texto {
+        transition: var(--pixel-button-text-transition, none);
+    }
+    .dsv:not(:disabled):active > :is(.dsv__marco, .dsv__texto) {
         transform: translateY(2px);
     }
-    .dsv:enabled:active > .dsv__marco {
-        filter: drop-shadow(2px 2px 0 #000);
-    }
-}
-
-.dsv-menu {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 8px 14px;
-    background-color: var(--dsv-noche, #061632);
-    padding: 12px;
-}
-.dsv-menu > .dsv:not([aria-current='page']) .dsv__marco {
-    opacity: var(--dsv-opacidad-menu, 0.45);
-}
-.dsv-menu
-    > .dsv:not([aria-current='page']):where(:enabled:focus-visible)
-    .dsv__marco {
-    opacity: calc((1 + var(--dsv-opacidad-menu, 0.45)) / 2);
-}
-@media (hover: hover) {
-    .dsv-menu
-        > .dsv:not([aria-current='page']):where(:enabled:hover)
-        .dsv__marco {
-        opacity: calc((1 + var(--dsv-opacidad-menu, 0.45)) / 2);
-    }
-}
-@media (max-width: 980px) {
-    .dsv-menu > .dsv {
-        --u: 1px;
-    }
-}
-@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-    .dsv-menu > .dsv:not([aria-current='page']) .dsv__marco {
-        opacity: 1;
-    }
-    .dsv-menu > .dsv[aria-current='page'] .dsv__texto {
-        text-decoration: underline;
-        text-underline-offset: 3px;
+    .dsv:not(:disabled):active > .dsv__marco {
+        filter: drop-shadow(var(--dsv-shadow-pixel-pressed));
     }
 }
 

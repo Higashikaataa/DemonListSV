@@ -1,0 +1,19 @@
+@font-face {
+    font-family: 'Jersey 10';
+    src: url('../fonts/jersey10/jersey10.ttf') format('truetype');
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: DSVPixel;
+    src: url('../fonts/dsvpixel/DSVPixel.ttf') format('truetype');
+    font-weight: 400;
+    font-display: swap;
+}
+
+:root {
+    --dsv-font-interface: 'Jersey 10', monospace;
+    --dsv-font-pixel: DSVPixel, monospace;
+    --dsv-font-body: system-ui, sans-serif;
+}

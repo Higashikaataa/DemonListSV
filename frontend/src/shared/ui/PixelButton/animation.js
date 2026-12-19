@@ -108,10 +108,9 @@ const bands = [
     ],
 ];
 
-export function mountPixelButton(button) {
+export function mountPixelButton(button, canvas) {
     // Evita duplicar temporizadores y eventos en el mismo boton
     if (players.has(button)) return players.get(button);
-    const canvas = button.querySelector('canvas.dsv__marco');
     const context = canvas.getContext('2d');
     let sprite,
         parts = [],

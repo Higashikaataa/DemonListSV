@@ -8,7 +8,14 @@
     --dsv-esmeralda: #007a57;
     --dsv-pizarra: #50698d;
 
-    /* Compatibilidad con la guia inicial */
+    --dsv-menu: #0b2351;
+    --dsv-menu-shadow: #020919;
+    --dsv-panel: #0a1e42;
+    --dsv-panel-hover: #103060;
+    --dsv-ink: #000;
+    --dsv-text-shadow-color: rgb(2 9 25 / 45%);
+    --dsv-text-shadow-strong-color: rgb(0 4 16 / 85%);
+
     --dsv-celeste: var(--dsv-zafiro);
     --dsv-rojo: var(--dsv-rubi);
     --dsv-verde: var(--dsv-esmeralda);

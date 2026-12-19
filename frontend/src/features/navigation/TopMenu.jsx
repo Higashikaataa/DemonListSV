@@ -1,31 +1,23 @@
-import { useState } from 'react';
+import { NavLink } from 'react-router-dom';
 import UserCircle from '@boxicons/react/UserCircle';
 import { useTranslation } from 'react-i18next';
 import { PixelButton } from '../../shared/ui/PixelButton/PixelButton.jsx';
 import './TopMenu.css';
 
-const sections = [
-    ['list', 'diagonal'],
-    ['leaderboard', 'inversa'],
-    ['creations', 'doble'],
-    ['hallOfFame', 'diagonal'],
-    ['activities', 'inversa'],
-];
-
-export function TopMenu() {
+export function TopMenu({ sections }) {
     const { t } = useTranslation();
-    const [current, setCurrent] = useState('list');
 
     return (
         <header className="top-menu">
             <h1 className="top-menu__brand">DemonListSV</h1>
-            <nav className="dsv-menu" aria-label={t('menu.label')}>
-                {sections.map(([id, shape]) => (
+            <nav className="top-menu__nav" aria-label={t('menu.label')}>
+                {sections.map(({ id, path, shape }) => (
                     <PixelButton
                         key={id}
+                        className="top-menu__button"
+                        as={NavLink}
+                        to={path}
                         shape={shape}
-                        aria-current={current === id ? 'page' : undefined}
-                        onClick={() => setCurrent(id)}
                     >
                         {t(`menu.${id}`)}
                     </PixelButton>

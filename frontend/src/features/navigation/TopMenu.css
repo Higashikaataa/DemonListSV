@@ -1,6 +1,11 @@
 .top-menu {
     --pixel: 3px;
     --border-height: calc(8 * var(--pixel));
+    --menu-font: 400 28px/1 var(--dsv-font-interface);
+    --menu-inactive-opacity: 0.45;
+    position: sticky;
+    top: 0;
+    z-index: 1;
     display: grid;
     grid-template-columns: minmax(200px, 1fr) minmax(0, max-content) minmax(
             200px,
@@ -11,34 +16,99 @@
     padding: 8px 2vw calc(8px + var(--border-height));
     min-height: calc(24 * var(--pixel));
     box-sizing: border-box;
-    /* El fondo liso se extiende si los botones ocupan varias filas */
-    background:
-        url('./menu.png') center bottom / calc(8 * var(--pixel))
-            calc(24 * var(--pixel)) repeat-x,
-        linear-gradient(
-            #0b2351 calc(100% - var(--border-height)),
-            transparent 0
-        );
+    background: var(--dsv-menu);
+}
+
+/* La sombra queda debajo del panel y el borde pixelado encima */
+.top-menu::before,
+.top-menu::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+}
+
+.top-menu::before {
+    inset: auto 0 calc(-1 * var(--menu-shadow-height));
+    height: calc(var(--border-height) + var(--menu-shadow-height));
+    background: linear-gradient(
+        var(--dsv-menu-shadow) calc(var(--border-height) - 2 * var(--pixel)),
+        transparent
+    );
+}
+
+.top-menu::after {
+    inset: auto 0 0;
+    height: var(--border-height);
+    z-index: 2;
+    background: url('./sprites/menu.png') center bottom / calc(8 * var(--pixel))
+        calc(24 * var(--pixel)) repeat-x;
     image-rendering: pixelated;
 }
 
 .top-menu__brand {
     grid-area: brand;
     margin: 0;
-    font:
-        400 clamp(20px, 2vw, 26px) DSVPixel,
-        monospace;
+    font: 400 44px/1 var(--dsv-font-interface);
 }
 
-.top-menu .dsv-menu {
+.top-menu__nav {
     grid-area: options;
-    background: transparent;
-    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
     gap: 8px;
 }
 
-.top-menu .dsv-menu > .dsv {
-    --u: 1px;
+.top-menu__button {
+    --pixel-button-unit: 1px;
+    --pixel-button-font: var(--menu-font);
+}
+
+.top-menu__button:not([aria-current]) {
+    --pixel-button-opacity: var(--menu-inactive-opacity);
+}
+
+.top-menu__button:is(:hover, :focus-visible) {
+    --pixel-button-text-shadow: var(--dsv-shadow-text);
+}
+
+.top-menu__button:focus-visible {
+    --menu-transform: var(--dsv-hover-transform);
+}
+
+.top-menu__button:not([aria-current], :disabled):focus-visible {
+    --pixel-button-opacity: calc((1 + var(--menu-inactive-opacity)) / 2);
+}
+
+@media (hover: hover) {
+    .top-menu__button:not([aria-current], :disabled):hover {
+        --pixel-button-opacity: calc((1 + var(--menu-inactive-opacity)) / 2);
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .top-menu__button:not(:disabled):hover {
+        --menu-transform: var(--dsv-hover-transform);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .top-menu__button {
+        --pixel-button-text-transition: var(--dsv-shadow-transition);
+        transform: var(--menu-transform, none);
+        transition: var(--dsv-hover-transition);
+    }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .top-menu__nav {
+        --menu-inactive-opacity: 1;
+    }
+    .top-menu__button[aria-current] {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
 }
 
 .top-menu__profile {
