@@ -1,13 +1,6 @@
 import { useId, useLayoutEffect, useRef } from 'react';
+import { PixelOptions } from '../PixelOptions/PixelOptions.jsx';
 import './Dropdown.css';
-
-function DropdownOption({ as: Option = 'button', label, ...props }) {
-    return (
-        <Option type={Option === 'button' ? 'button' : undefined} {...props}>
-            <span className="dropdown__label">{label}</span>
-        </Option>
-    );
-}
 
 export function Dropdown({
     controls,
@@ -80,12 +73,7 @@ export function Dropdown({
                 inert={!open}
             >
                 <div className="dropdown__panel">
-                    <div className="dropdown__content">
-                        {options.map(({ id, ...option }) => (
-                            <DropdownOption key={id} {...option} />
-                        ))}
-                    </div>
-                    <span className="dropdown__fragments" aria-hidden="true" />
+                    <PixelOptions options={options} animated={open} />
                 </div>
             </div>
         </div>

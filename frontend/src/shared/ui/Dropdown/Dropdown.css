@@ -1,6 +1,4 @@
 .dropdown {
-    --fragment-cycle: 1600ms steps(16) infinite;
-    --fragment-delay: -600ms;
     position: relative;
     display: inline-flex;
     max-width: 100%;
@@ -13,11 +11,8 @@
 
 .dropdown[data-variant='attached'] .dropdown__panel {
     margin-top: -16px;
-    padding-block: 16px var(--dropdown-edge-gap, 4px);
-}
-
-.dropdown[data-variant='attached'] .dropdown__fragments::before {
-    top: calc(16px - var(--dropdown-edge-gap, 4px));
+    --options-padding: 16px 0 var(--dropdown-edge-gap, 4px);
+    --options-edge-top: calc(16px - var(--dropdown-edge-gap, 4px));
 }
 
 .dropdown[data-variant='attached'] .dropdown__clip {
@@ -46,10 +41,12 @@
 }
 
 .dropdown__panel {
-    --panel-background: var(--dsv-panel);
+    --options-font: var(--dropdown-font, inherit);
+    --options-max-height: calc(var(--available, 100dvh) - 32px);
+    --options-overflow: auto;
     position: relative;
     border: 16px solid transparent;
-    background: var(--panel-background) padding-box;
+    background: var(--dsv-panel) padding-box;
     border-image-source: url('./sprites/frame-dark.png');
     border-image-slice: 8;
     border-image-repeat: round;
@@ -62,150 +59,6 @@
     transform: translateY(-100%);
     transition: transform var(--dsv-panel-close-duration)
         var(--dsv-panel-close-easing);
-}
-
-.dropdown__content {
-    --option-padding: 10px;
-    font: var(--dropdown-font, inherit);
-    background: var(--panel-background);
-    max-height: calc(var(--available, 100dvh) - 32px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-}
-
-.dropdown__content > * {
-    --label-motion: none;
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-    min-height: 48px;
-    padding: var(--option-padding) 34px;
-    border: none;
-    background: transparent;
-    font: inherit;
-    color: var(--dsv-blanco);
-    text-align: center;
-    text-decoration: none;
-    cursor: pointer;
-}
-
-.dropdown__content > :is(:disabled, [aria-disabled='true']) {
-    cursor: not-allowed;
-}
-
-.dropdown__label {
-    position: relative;
-    z-index: 2;
-    display: inline-block;
-    max-inline-size: 100%;
-    overflow: visible;
-    overflow-wrap: anywhere;
-    pointer-events: none;
-}
-
-.dropdown__content > :focus-visible {
-    --label-motion: var(--dsv-hover-transform);
-    background-color: var(--dsv-panel-hover);
-    outline: 2px solid var(--dsv-acento);
-    outline-offset: -4px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .dropdown__content > :not(:disabled, [aria-disabled='true']):hover {
-        --label-motion: var(--dsv-hover-transform);
-        background-color: var(--dsv-panel-hover);
-    }
-}
-
-.dropdown__content
-    > :not(:disabled, [aria-disabled='true']):is(
-        :hover,
-        :focus-visible,
-        :active
-    )
-    > .dropdown__label {
-    text-shadow: var(--dsv-shadow-text-strong);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .dropdown__label {
-        transform: var(--label-motion);
-        transition: var(--dsv-shadow-transition), var(--dsv-hover-transition);
-    }
-}
-
-.dropdown__content > :first-child {
-    padding-block-start: calc(var(--option-padding) + 8px);
-}
-
-.dropdown__content > :last-child {
-    padding-block-end: calc(var(--option-padding) + 4px);
-}
-
-/* El panel comparte un ciclo continuo entre todas las filas */
-.dropdown__fragments,
-.dropdown__panel::before,
-.dropdown__panel::after,
-.dropdown__fragments::before,
-.dropdown__fragments::after {
-    content: '';
-    position: absolute;
-    z-index: 1;
-    inset: 0;
-    pointer-events: none;
-}
-
-.dropdown__panel::before,
-.dropdown__panel::after {
-    /* Recorta la columna transparente y cubre la union con el marco */
-    width: 18px;
-    box-shadow: inset 2px 0 var(--panel-background);
-    background: url('./sprites/fragments-side.png') 0 0 / 320px 64px repeat-y;
-}
-
-.dropdown__panel::after {
-    left: auto;
-    transform: rotate(180deg);
-}
-
-.dropdown__fragments::before,
-.dropdown__fragments::after {
-    height: 16px;
-    box-shadow: inset 0 2px var(--panel-background);
-    background: url('./sprites/fragments-edge.png') 0 0 / 64px 320px repeat-x;
-}
-
-.dropdown__fragments::after {
-    top: auto;
-    transform: rotate(180deg);
-}
-
-/* Cada hoja contiene 16 cuadros de 20 px a escala doble */
-@media (prefers-reduced-motion: no-preference) {
-    .dropdown__clip:not([inert]) .dropdown__panel::before,
-    .dropdown__clip:not([inert]) .dropdown__panel::after {
-        animation: fragment-sides var(--fragment-cycle);
-    }
-    .dropdown__clip:not([inert]) .dropdown__fragments::before,
-    .dropdown__clip:not([inert]) .dropdown__fragments::after {
-        animation: fragment-edges var(--fragment-cycle);
-    }
-    .dropdown__clip:not([inert]) .dropdown__panel::after,
-    .dropdown__clip:not([inert]) .dropdown__fragments::after {
-        animation-delay: var(--fragment-delay);
-    }
-}
-
-@keyframes fragment-sides {
-    to {
-        background-position-x: -320px;
-    }
-}
-
-@keyframes fragment-edges {
-    to {
-        background-position-y: -320px;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {

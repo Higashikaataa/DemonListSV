@@ -7,9 +7,12 @@
     place-items: center;
     box-sizing: border-box;
     max-inline-size: 100%;
-    min-inline-size: calc(110 * var(--u));
+    min-inline-size: var(--pixel-button-min-width, calc(110 * var(--u)));
     min-block-size: calc(66 * var(--u));
-    padding: calc(25 * var(--u)) calc(37 * var(--u));
+    padding: var(
+        --pixel-button-padding,
+        calc(25 * var(--u)) calc(37 * var(--u))
+    );
     border: none;
     background: transparent;
     color: var(--dsv-blanco);
@@ -64,8 +67,15 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    .dsv__marco,
     .dsv__texto {
-        transition: var(--pixel-button-text-transition, none);
+        scale: var(--pixel-button-scale, none);
+        transition: var(--pixel-button-scale-transition, none);
+    }
+    .dsv__texto {
+        transition:
+            var(--pixel-button-text-transition, text-shadow 0s),
+            var(--pixel-button-scale-transition, scale 0s);
     }
     .dsv:not(:disabled):active > :is(.dsv__marco, .dsv__texto) {
         transform: translateY(2px);

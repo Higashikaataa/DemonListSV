@@ -1,0 +1,40 @@
+.accordion__panel {
+    display: grid;
+    grid-template-rows: 1fr;
+}
+
+.accordion__panel[inert] {
+    grid-template-rows: 0fr;
+}
+
+.accordion__content {
+    min-height: 0;
+    overflow: clip;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* La fila se adapta al texto y desplaza las opciones que siguen */
+    .accordion__panel {
+        --accordion-motion: var(--dsv-panel-open-duration)
+            var(--dsv-panel-open-easing);
+        transition: grid-template-rows var(--accordion-motion);
+    }
+
+    .accordion__panel[inert] {
+        --accordion-motion: var(
+            --accordion-collapse-motion,
+            var(--dsv-panel-close-duration) var(--dsv-panel-close-easing)
+        );
+    }
+
+    .accordion__content {
+        transition:
+            opacity var(--accordion-motion),
+            transform var(--accordion-motion);
+    }
+
+    .accordion__panel[inert] > .accordion__content {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+}

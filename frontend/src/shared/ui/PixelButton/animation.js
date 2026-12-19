@@ -54,6 +54,10 @@ function playback(paint) {
 // Calcula cuantas veces repetir el borde original para cubrir el espacio
 // entre las esquinas y como repartir los pixeles sobrantes
 function segments(length, unit, pattern) {
+    // Los botones de icono pueden unir las esquinas sin espacio para el patron
+    if (length === 0) return [];
+    const fixed = pattern.reduce((v, w, i) => v + (i % 2 ? w : 0), 0);
+    if (length < fixed) return [[0, unit, 0, length]];
     const count = Math.max(1, Math.floor((length + unit / 4) / unit));
     const result = [];
     for (let n = 0; n < count; n++) {
@@ -61,7 +65,6 @@ function segments(length, unit, pattern) {
         const size = Math.round(((n + 1) * length) / count) - offset;
         // Los indices impares protegen los fragmentos del dibujo
         // Solo los tramos de indice par se estiran o encogen
-        const fixed = pattern.reduce((v, w, i) => v + (i % 2 ? w : 0), 0);
         const free = unit - fixed;
         let origin = 0,
             dst = offset,
@@ -148,7 +151,7 @@ export function mountPixelButton(button, canvas) {
     function layout() {
         const u =
             parseFloat(getComputedStyle(button).getPropertyValue('--u')) || 2;
-        const w = Math.max(110, Math.round(button.clientWidth / u));
+        const w = Math.max(76, Math.round(button.clientWidth / u));
         const h = Math.max(66, Math.round(button.clientHeight / u));
         row = { inversa: 1, doble: 2 }[button.dataset.forma] || 0;
         canvas.width = w;
